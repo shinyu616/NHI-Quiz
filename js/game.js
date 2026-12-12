@@ -475,7 +475,7 @@ async function loadManagedQuestions(mode, chapter, group, topic){
       questions = data.nhiBanks?.[topic]?.questions;
       validate = q => q && validText(q.q) && validOptions(q.options) && validIndex(q.answer) && typeof q.explanation === 'string';
     } else if(chapter === 'coexisting-brands'){
-      questions = data.drugBanks?.['coexisting-brands']?.map(q => ({
+      questions = data.questionBanks?.['brand-quiz'] ?? data.drugBanks?.['coexisting-brands']?.map(q => ({
         question:q.name, options:JSON.parse(q.dose), answers:JSON.parse(q.indication)
       }));
       validate = q => q && validText(q.question) && validOptions(q.options) && Array.isArray(q.answers) && q.answers.length > 0 && q.answers.every(validIndex);
