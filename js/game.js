@@ -414,7 +414,7 @@ const SAME_INGREDIENT_QUESTIONS = {
 const DRUG_CHAPTERS = {
   'bare-tablets': { title:'裸錠藥品', groups:{'common-bulk':{title:'常用散裝',data:COMMON_BULK_DATA},'similar-tablets':{title:'相似裸錠',data:SIMILAR_TABLETS_DATA},'rare-bulk':{title:'少用散裝',data:RARE_BULK_DATA}}, modes:[['image-name','外觀辨識'],['drug-dose','劑量'],['drug-indication','適應症']], data:[] },
   'blister-pack': { title:'片裝藥品', modes:[['image-name','外觀辨識'],['drug-dose','劑量'],['drug-indication','適應症']], data:MATCH_DATA },
-  'coexisting-brands': { title:'併存廠牌', modes:[['image-name','外觀辨識']], data:[] },
+  'coexisting-brands': { title:'併存廠牌', modes:[['brand-quiz','複選題']], data:[] },
   'same-ingredient': { title:'同成分辨識', modes:[['coexisting-form','併存劑型'],['coexisting-dose','劑量']], questionBanks:SAME_INGREDIENT_QUESTIONS }
 };
 
@@ -474,6 +474,11 @@ async function loadManagedQuestions(mode, chapter, group, topic){
     if(mode === 'quiz'){
       questions = data.nhiBanks?.[topic]?.questions;
       validate = q => q && validText(q.q) && validOptions(q.options) && validIndex(q.answer) && typeof q.explanation === 'string';
+    } else if(chapter === 'coexisting-brands'){
+      questions = data.drugBanks?.['coexisting-brands']?.map(q => ({
+        question:q.name, options:JSON.parse(q.dose), answers:JSON.parse(q.indication)
+      }));
+      validate = q => q && validText(q.question) && validOptions(q.options) && Array.isArray(q.answers) && q.answers.length > 0 && q.answers.every(validIndex);
     } else if(chapter === 'same-ingredient'){
       questions = data.questionBanks?.[mode];
       validate = q => q && validText(q.question) && validOptions(q.options) && Array.isArray(q.answers) && q.answers.length > 0 && q.answers.every(validIndex);
