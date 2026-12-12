@@ -447,7 +447,7 @@ function updateDrugPractice(){
     select.appendChild(option);
   });
   $('drug-practice-field').classList.toggle('hidden', !bank || !isDrugLearning);
-  $('start-error').textContent = isDrugLearning && bank && !(bank.questionBanks || bank.data.length) ? bank.title + '題庫尚未建置。' : '';
+  $('start-error').textContent = '';
 }
 $('drug-learning-chapter').addEventListener('change', () => {
   $('drug-learning-group').value = '';
@@ -457,21 +457,31 @@ $('drug-learning-group').addEventListener('change', updateDrugPractice);
 
 function show(name){ Object.entries(screens).forEach(([k,v]) => v.classList.toggle('hidden', k !== name)); }
 
-// Read only the two managed practice banks; never fall back to stale questions.
+// Fetch a fresh snapshot for each practice session.
 const QUESTION_BANK_ENDPOINT = 'https://script.google.com/macros/s/AKfycbydFb54e_RsYLx19bAnGDZyQpf0z6x_tT6kx34Kh6Hj7wCW-wPr4XanSyDvxQcChiH8sg/exec';
-async function loadManagedQuestions(mode){
+const validText = x => typeof x === 'string' && !!x.trim();
+const validOptions = x => Array.isArray(x) && x.length === 4 && x.every(validText);
+const validIndex = x => Number.isInteger(x) && x >= 0 && x < 4;
+async function loadManagedQuestions(mode, chapter, group, topic){
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
+  const timer = setTimeout(() => controller.abort(), 20000);
   try {
     const response = await fetch(QUESTION_BANK_ENDPOINT + '?t=' + Date.now(), {cache:'no-store', signal:controller.signal});
     if(!response.ok) throw new Error('HTTP error');
     const data = await response.json();
-    const questions = data.questionBanks?.[mode];
-    if(data.success !== true || !Array.isArray(questions) || !questions.every(q =>
-      typeof q.question === 'string' && q.question.trim() &&
-      Array.isArray(q.options) && q.options.length === 4 && q.options.every(o => typeof o === 'string' && o.trim()) &&
-      Array.isArray(q.answers) && q.answers.length > 0 && q.answers.every(a => Number.isInteger(a) && a >= 0 && a < 4)
-    )) throw new Error('Invalid bank');
+    if(data.success !== true) throw new Error('Invalid response');
+    let questions, validate;
+    if(mode === 'quiz'){
+      questions = data.nhiBanks?.[topic]?.questions;
+      validate = q => q && validText(q.q) && validOptions(q.options) && validIndex(q.answer) && typeof q.explanation === 'string';
+    } else if(chapter === 'same-ingredient'){
+      questions = data.questionBanks?.[mode];
+      validate = q => q && validText(q.question) && validOptions(q.options) && Array.isArray(q.answers) && q.answers.length > 0 && q.answers.every(validIndex);
+    } else {
+      questions = data.drugBanks?.[chapter === 'bare-tablets' ? group : chapter];
+      validate = q => q && ['id','name','dose','indication','image'].every(k => validText(q[k]));
+    }
+    if(!Array.isArray(questions) || !questions.every(validate)) throw new Error('Invalid bank');
     return questions;
   } finally { clearTimeout(timer); }
 }
@@ -489,33 +499,30 @@ $('start-btn').addEventListener('click', async () => {
   if(learningMode === 'drug-learning' && !DRUG_CHAPTERS[chapter]){ $('start-error').textContent = '請選擇認識藥品章節。'; return; }
   if(learningMode === 'drug-learning' && !bank){ $('start-error').textContent = '請選擇裸錠藥品分類。'; return; }
   if(learningMode === 'drug-learning' && !mode){ $('start-error').textContent = '請選擇認識藥品的練習類型。'; return; }
-  const managed = learningMode === 'drug-learning' && chapter === 'same-ingredient' && ['coexisting-form','coexisting-dose'].includes(mode);
-  if(learningMode === 'drug-learning' && !managed && !(bank.questionBanks ? bank.questionBanks[mode]?.length : bank.data.length)){ $('start-error').textContent = bank.title + '題庫尚未建置，請選擇其他章節。'; return; }
   if(mode === 'quiz' && (!topic || !QUESTION_BANK[topic])){ $('start-error').textContent = '請選擇學習主題。'; return; }
-  $('start-error').textContent = '';
-  if(managed){
-    const button = $('start-btn');
-    if(button.disabled) return;
-    button.disabled = true;
-    $('start-error').textContent = '正在讀取最新題庫…';
-    try {
-      const questions = await loadManagedQuestions(mode);
-      if(questions.length < 10){
-        $('start-error').textContent = '啟用題目不足10題，請通知題庫管理者。';
-        return;
-      }
-      $('start-error').textContent = '';
-      startMatching(mode, cardNumber, role, chapter, group, questions);
-    } catch(error){
-      $('start-error').textContent = '最新題庫讀取失敗，請稍後重試。';
-    } finally { button.disabled = false; }
-    return;
-  }
-  if(mode !== 'quiz'){ startMatching(mode, cardNumber, role, chapter, group); return; }
-  state = { cardNumber, role, topic, index:0, score:0, answers:[], locked:false };
-  $('learner-info').textContent = `卡號 ${maskCard(cardNumber)}｜${role}`;
-  $('topic-title').textContent = QUESTION_BANK[topic].title;
-  show('quiz'); renderQuestion();
+  const button = $('start-btn');
+  if(button.disabled) return;
+  button.disabled = true;
+  $('start-error').textContent = '正在讀取最新題庫…';
+  try {
+    const questions = await loadManagedQuestions(mode, chapter, group, topic);
+    if(questions.length < 10){
+      $('start-error').textContent = '啟用題目不足10題，請通知題庫管理者。';
+      return;
+    }
+    if(cardNumber !== $('card-number').value.trim() || role !== $('role').value || learningMode !== $('learning-mode').value || (mode === 'quiz' ? topic !== $('topic').value : chapter !== $('drug-learning-chapter').value || group !== $('drug-learning-group').value || mode !== $('drug-learning-mode').value)){
+      $('start-error').textContent = '選擇已變更，請重新開始。';
+      return;
+    }
+    $('start-error').textContent = '';
+    if(mode !== 'quiz'){ startMatching(mode, cardNumber, role, chapter, group, questions); return; }
+    state = { cardNumber, role, topic, questions:shuffle(questions).slice(0,10), index:0, score:0, answers:[], locked:false };
+    $('learner-info').textContent = `卡號 ${maskCard(cardNumber)}｜${role}`;
+    $('topic-title').textContent = QUESTION_BANK[topic].title;
+    show('quiz'); renderQuestion();
+  } catch(error){
+    $('start-error').textContent = '最新題庫讀取失敗，請稍後重試。';
+  } finally { button.disabled = false; }
 });
 
 $('learning-mode').addEventListener('change', (event) => {
@@ -535,7 +542,8 @@ function startMatching(mode, cardNumber, role, chapter, group, managedQuestions)
     group,
     cardNumber,
     role,
-    questions: shuffle(managedQuestions || (bank.questionBanks ? bank.questionBanks[mode] : bank.data)).slice(0, 10),
+    pool: managedQuestions,
+    questions: shuffle(managedQuestions).slice(0, 10),
     index: 0,
     score: 0,
     answers: [],
@@ -599,7 +607,7 @@ function renderMatchingQuestion(){
 
   const answerKey = matchState.mode === 'image-name' ? 'name' : matchState.mode === 'drug-dose' ? 'dose' : 'indication';
   // 圖片辨識優先放入相近藥品，選項一律取自目前題庫。
-  const candidates = selectedDrugBank(matchState.chapter, matchState.group).data.filter(other => other.id !== item.id);
+  const candidates = matchState.pool.filter(other => other.id !== item.id);
   const distractorItems = matchState.mode === 'image-name'
     ? [...shuffle(candidates.filter(other => other.indication === item.indication)),
        ...shuffle(candidates.filter(other => other.indication !== item.indication))]
@@ -615,7 +623,7 @@ function renderMatchingQuestion(){
   const pairedIds = ['xigduo-xr', 'galvus-met'];
   const pairedQuestion = matchState.mode === 'image-name' && pairedIds.includes(item.id);
   const pairedDistractors = pairedQuestion
-    ? selectedDrugBank(matchState.chapter, matchState.group).data.filter(other => pairedIds.includes(other.id) && other.id !== item.id)
+    ? matchState.pool.filter(other => pairedIds.includes(other.id) && other.id !== item.id)
     : [];
   const distractors = [...pairedDistractors, ...distractorItems.filter(other => matchState.mode !== 'image-name' || !pairedIds.includes(other.id))]
     .map(other => ({id:other.id, value:formatOptionValue(other[answerKey])}))
@@ -772,7 +780,7 @@ function shuffle(items){
 $('match-home-btn').addEventListener('click', () => show('start'));
 
 function renderQuestion(){
-  const bank = QUESTION_BANK[state.topic].questions;
+  const bank = state.questions;
   const item = bank[state.index];
   state.locked = false;
   $('question-number').textContent = `第 ${state.index + 1} 題`;
@@ -795,7 +803,7 @@ function renderQuestion(){
 function choose(choice){
   if(state.locked) return;
   state.locked = true;
-  const bank = QUESTION_BANK[state.topic].questions;
+  const bank = state.questions;
   const item = bank[state.index];
   const correct = choice === item.answer;
   if(correct) state.score++;
@@ -813,13 +821,13 @@ function choose(choice){
 }
 
 $('next-btn').addEventListener('click', () => {
-  const bank = QUESTION_BANK[state.topic].questions;
+  const bank = state.questions;
   if(state.index < bank.length - 1){ state.index++; renderQuestion(); }
   else renderResult();
 });
 
 function renderResult(){
-  const total = QUESTION_BANK[state.topic].questions.length;
+  const total = state.questions.length;
   const pct = Math.round(state.score / total * 100);
   $('result-score').textContent = `${state.score} / ${total}`;
   $('result-summary').textContent = `卡號 ${maskCard(state.cardNumber)}（${state.role}）本次得分 ${pct} 分。`;
@@ -841,7 +849,7 @@ $('retry-btn').addEventListener('click', () => { show('start'); });
 $('download-btn').addEventListener('click', downloadResult);
 
 function downloadResult() {
-  const total = QUESTION_BANK[state.topic].questions.length;
+  const total = state.questions.length;
   const pct = Math.round(state.score / total * 100);
   const topic = QUESTION_BANK[state.topic].title;
 
@@ -859,7 +867,7 @@ function downloadResult() {
   ];
 
   state.answers.forEach((a, i) => {
-  const question = QUESTION_BANK[state.topic].questions[i];
+  const question = state.questions[i];
 
   rows.push([
     i + 1,
