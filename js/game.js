@@ -457,7 +457,26 @@ $('drug-learning-group').addEventListener('change', updateDrugPractice);
 
 function show(name){ Object.entries(screens).forEach(([k,v]) => v.classList.toggle('hidden', k !== name)); }
 
-$('start-btn').addEventListener('click', () => {
+// Read only the two managed practice banks; never fall back to stale questions.
+const QUESTION_BANK_ENDPOINT = 'https://script.google.com/macros/s/AKfycbydFb54e_RsYLx19bAnGDZyQpf0z6x_tT6kx34Kh6Hj7wCW-wPr4XanSyDvxQcChiH8sg/exec';
+async function loadManagedQuestions(mode){
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(QUESTION_BANK_ENDPOINT + '?t=' + Date.now(), {cache:'no-store', signal:controller.signal});
+    if(!response.ok) throw new Error('HTTP error');
+    const data = await response.json();
+    const questions = data.questionBanks?.[mode];
+    if(data.success !== true || !Array.isArray(questions) || !questions.every(q =>
+      typeof q.question === 'string' && q.question.trim() &&
+      Array.isArray(q.options) && q.options.length === 4 && q.options.every(o => typeof o === 'string' && o.trim()) &&
+      Array.isArray(q.answers) && q.answers.length > 0 && q.answers.every(a => Number.isInteger(a) && a >= 0 && a < 4)
+    )) throw new Error('Invalid bank');
+    return questions;
+  } finally { clearTimeout(timer); }
+}
+
+$('start-btn').addEventListener('click', async () => {
   const cardNumber = $('card-number').value.trim();
   const role = $('role').value;
   const learningMode = $('learning-mode').value;
@@ -470,9 +489,28 @@ $('start-btn').addEventListener('click', () => {
   if(learningMode === 'drug-learning' && !DRUG_CHAPTERS[chapter]){ $('start-error').textContent = '請選擇認識藥品章節。'; return; }
   if(learningMode === 'drug-learning' && !bank){ $('start-error').textContent = '請選擇裸錠藥品分類。'; return; }
   if(learningMode === 'drug-learning' && !mode){ $('start-error').textContent = '請選擇認識藥品的練習類型。'; return; }
-  if(learningMode === 'drug-learning' && !(bank.questionBanks ? bank.questionBanks[mode]?.length : bank.data.length)){ $('start-error').textContent = bank.title + '題庫尚未建置，請選擇其他章節。'; return; }
+  const managed = learningMode === 'drug-learning' && chapter === 'same-ingredient' && ['coexisting-form','coexisting-dose'].includes(mode);
+  if(learningMode === 'drug-learning' && !managed && !(bank.questionBanks ? bank.questionBanks[mode]?.length : bank.data.length)){ $('start-error').textContent = bank.title + '題庫尚未建置，請選擇其他章節。'; return; }
   if(mode === 'quiz' && (!topic || !QUESTION_BANK[topic])){ $('start-error').textContent = '請選擇學習主題。'; return; }
   $('start-error').textContent = '';
+  if(managed){
+    const button = $('start-btn');
+    if(button.disabled) return;
+    button.disabled = true;
+    $('start-error').textContent = '正在讀取最新題庫…';
+    try {
+      const questions = await loadManagedQuestions(mode);
+      if(questions.length < 10){
+        $('start-error').textContent = '啟用題目不足10題，請通知題庫管理者。';
+        return;
+      }
+      $('start-error').textContent = '';
+      startMatching(mode, cardNumber, role, chapter, group, questions);
+    } catch(error){
+      $('start-error').textContent = '最新題庫讀取失敗，請稍後重試。';
+    } finally { button.disabled = false; }
+    return;
+  }
   if(mode !== 'quiz'){ startMatching(mode, cardNumber, role, chapter, group); return; }
   state = { cardNumber, role, topic, index:0, score:0, answers:[], locked:false };
   $('learner-info').textContent = `卡號 ${maskCard(cardNumber)}｜${role}`;
@@ -489,7 +527,7 @@ $('learning-mode').addEventListener('change', (event) => {
   $('start-btn').textContent = isDrugLearning ? '開始練習' : '開始測驗';
 });
 
-function startMatching(mode, cardNumber, role, chapter, group){
+function startMatching(mode, cardNumber, role, chapter, group, managedQuestions){
   const bank = selectedDrugBank(chapter, group);
   matchState = {
     mode,
@@ -497,7 +535,7 @@ function startMatching(mode, cardNumber, role, chapter, group){
     group,
     cardNumber,
     role,
-    questions: shuffle(bank.questionBanks ? bank.questionBanks[mode] : bank.data).slice(0, 10),
+    questions: shuffle(managedQuestions || (bank.questionBanks ? bank.questionBanks[mode] : bank.data)).slice(0, 10),
     index: 0,
     score: 0,
     answers: [],
