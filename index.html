@@ -13,6 +13,7 @@
     .drug-hub-tile{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:8px;background:#fff;color:#19384d;border:1px solid #bacfdc;border-radius:12px;text-decoration:none;padding:16px;min-height:104px;cursor:pointer;font:inherit}
     .drug-hub-tile strong{font-weight:700;font-size:17px}.drug-hub-tile span{font-size:14px;line-height:1.55;color:#527185}.drug-hub-tile small{font-weight:700;color:#087c83}
     .drug-hub-tile:hover,.drug-hub-tile[aria-pressed="true"]{background:#e9f5f3;border-color:#087c83}.drug-hub-tile[aria-pressed="true"]{box-shadow:inset 0 0 0 1px #087c83}.drug-hub-tile:focus-visible{outline:3px solid #087c83;outline-offset:2px}
+    #start-btn.mock-start{margin-top:42px}
     .self-study-tile{min-height:auto;border-left:4px solid #087c83}
     @media(max-width:480px){.drug-hub-grid{grid-template-columns:1fr}.drug-hub-section{padding:14px}.drug-hub-tile{min-height:auto}}
   </style>
@@ -178,6 +179,7 @@
         settings.classList.toggle('hidden', !isDrug || !chapter.value);
         tiles.forEach(tile => tile.setAttribute('aria-pressed', String(tile.dataset.chapter === chapter.value)));
         start.classList.toggle('hidden', isDrug && !chapter.value);
+        start.classList.toggle('mock-start', isDrug);
         if(isDrug) start.textContent = '開始模擬測驗';
       }
       tiles.forEach(tile => tile.addEventListener('click', () => {
