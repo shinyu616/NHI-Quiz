@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>藥品外觀自主學習｜藥學互動學習平台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft JhengHei",system-ui,sans-serif;background:#edf4f8;color:#19384d}header{background:#153c55;color:white;padding:25px 18px}header div,main{max-width:820px;margin:auto}header a{color:#bce7ec;text-decoration:none;font-weight:bold;font-size:14px}h1{font-size:clamp(25px,5vw,34px);margin:12px 0 5px}h2{font-size:20px;margin:0 0 12px}p{line-height:1.65}main{padding:20px 15px 45px}.card{background:white;border:1px solid #d7e5ed;border-radius:16px;padding:20px;margin-bottom:15px;box-shadow:0 3px 16px #173b5510}.status{padding:14px;background:#e9f5f3;border-radius:10px;font-weight:600}.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mode{display:flex;flex-direction:column;text-align:left;align-items:start;gap:8px;padding:18px;min-height:118px}.mode strong{font-size:17px}.mode span,.muted{font-size:14px;color:#527185;font-weight:400}.mode:disabled span{color:#506575}button{font:inherit;color:#174056;font-weight:650;border:1px solid #bacfdc;border-radius:10px;padding:11px 15px;background:#fff;cursor:pointer}button:hover:not(:disabled){background:#e2f4f1}button:disabled{opacity:.68;cursor:default}.primary{background:#087c83;color:white;border-color:#087c83}.primary:hover:not(:disabled){background:#086b71}.good{background:#dff4e6;border-color:#22844d}.bad{background:#ffebe7;border-color:#bb5546}.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}.photo{min-height:180px;background:#f3f6f8;border:1px solid #dce7ec;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:12px}.photo img{max-width:100%;max-height:380px;object-fit:contain}.options{display:grid;gap:9px;margin:16px 0}.options button{text-align:left}.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.item{border:1px solid #d7e5ed;border-radius:12px;padding:12px}.item .photo{min-height:130px}.item img{max-height:160px}.item p{margin:6px 0}.controls{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}input{width:100%;font:inherit;padding:12px;border:1px solid #bcd1dc;border-radius:8px;margin:0 0 12px}.feedback{background:#eef7f7;padding:13px;border-radius:10px;margin-top:12px;line-height:1.6}[hidden]{display:none!important}.count{font-weight:bold;color:#087c83}@media(max-width:480px){.modes,.gallery{grid-template-columns:1fr}.card{padding:15px}}
+</style></head>
+<body><header><div><a href="index.html">← 返回藥學互動學習平台</a><h1>藥品外觀自主學習</h1><div>認識藥品 · 實拍照片練習</div></div></header>
+<main><section class="card" id="home"><div class="status" id="status" role="status">正在讀取照片題庫…</div><p class="muted">本區供自主練習，成績不計入正式測驗；未確認的照片不出題。</p><div class="modes">
+<button class="mode" data-mode="quiz" disabled><strong>辨識挑戰</strong><span>隨機 10 題，辨認藥品名稱與劑量</span></button>
+<button class="mode" data-mode="speed" disabled><strong>60 秒限時挑戰</strong><span>限時測試辨識速度</span></button>
+<button class="mode" data-mode="flash" disabled><strong>記憶閃卡</strong><span>看照片、翻卡記憶藥名</span></button>
+<button class="mode" data-mode="gallery" disabled><strong>外觀圖鑑</strong><span>搜尋藥名、劑量及藥品代碼</span></button>
+<button class="mode" data-mode="review" disabled><strong>錯題複習</strong><span>重新練習本瀏覽器答錯的藥品</span></button>
+</div><p class="muted" id="hint">待本院照片資料完成核對後，將開放練習。</p></section>
+<section class="card" id="activity" hidden><div class="row"><button id="back">返回自主學習</button><span class="count" id="progress" aria-live="polite"></span></div><div id="body"></div></section>
+<p class="muted">教學用照片不得作為臨床調劑辨識的唯一依據。自主學習只保留本瀏覽器的錯題代碼，不上傳卡號或個人資料。</p></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), bankUrl='photo-bank.json';
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const storageKey='nhi-photo-learning-wrong-v1';
+let bank=[],wrong=new Set(),state=null,timer=null,epoch=0;
+try{let a=JSON.parse(localStorage.getItem(storageKey)||'[]');if(Array.isArray(a))wrong=new Set(a.filter(x=>typeof x==='string'))}catch{}
+function persist(){try{localStorage.setItem(storageKey,JSON.stringify([...wrong]))}catch{}}
+function valid(d){return d&&d.verified===true&&typeof d.code==='string'&&/^[A-Za-z0-9_-]+$/.test(d.code)&&typeof d.name==='string'&&d.name.trim()&&typeof d.image==='string'&&/^assets\/photo-learning\/[A-Za-z0-9_./%-]+\.(jpg|jpeg|png|webp)$/i.test(d.image)&&!d.image.includes('..')}
+function eligible(){return bank.filter(d=>d.quizEligible===true)}
+function label(d){return d.name+(d.strength?' '+d.strength:'')}
+function optionsFor(d){let others=shuffle(eligible().filter(x=>x.code!==d.code&&label(x)!==label(d))),seen=new Set([label(d)]),out=[d];for(let x of others){if(!seen.has(label(x))){out.push(x);seen.add(label(x))}if(out.length===4)break}return out.length===4?shuffle(out):[]}
+function canQuiz(){return new Set(eligible().map(label)).size>=4}
+function enable(){let q=eligible(),available=canQuiz();document.querySelectorAll('[data-mode]').forEach(b=>{let m=b.dataset.mode;b.disabled=m==='gallery'||m==='flash'?!bank.length:m==='review'?!available||!q.some(x=>wrong.has(x.code)):m==='quiz'?!available||q.length<10:!available});$('status').textContent=bank.length?'已確認照片 '+bank.length+' 項｜可出題 '+q.length+' 項':'實拍照片題庫建置中（目前 0 項）';$('hint').textContent=bank.length?'辨識挑戰需至少 10 項可出題照片；限時與錯題練習至少需 4 種不同答案。':'待本院照片資料完成核對後，將開放練習。'}
+function element(tag,text,cls){let n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
+function btn(text,fn,cls){let b=element('button',text,cls);b.type='button';b.onclick=fn;return b}
+function photo(d,onReady){let wrap=element('div',undefined,'photo'),img=element('img');img.alt='藥品實拍照片';let settled=false;function settle(ok){if(settled)return;settled=true;clearTimeout(timeout);if(!ok)wrap.textContent='照片無法載入，請略過或通知管理者。';if(onReady)onReady(ok)}
+let timeout=setTimeout(()=>settle(false),10000);img.onload=()=>settle(img.naturalWidth>0);img.onerror=()=>settle(false);wrap.append(img);img.src=d.image;return wrap}
+function stop(){clearInterval(timer);timer=null;epoch++}
+function home(){stop();state=null;$('activity').hidden=true;$('home').hidden=false;enable()}
+function open(mode){stop();$('home').hidden=true;$('activity').hidden=false;$('body').replaceChildren();$('progress').textContent='';
+if(mode==='gallery'){gallery();return}
+let q=eligible();if(mode==='flash'){state={mode,items:shuffle(bank),index:0};flash();return}
+let items=mode==='review'?shuffle(q.filter(x=>wrong.has(x.code))):shuffle(q);if(mode==='quiz')items=items.slice(0,10);
+state={mode,items,index:0,correct:0,answered:0,skipped:0,locked:false,deadline:mode==='speed'?Date.now()+60000:0};
+if(mode==='speed'){timer=setInterval(()=>{if(!state||state.mode!=='speed')return;if(Date.now()>=state.deadline)finish();else progress()},200)}
+question()}
+function progress(){if(!state)return;let s=state,n=s.index+1;$('progress').textContent=s.mode==='speed'?'剩餘 '+Math.max(0,Math.ceil((s.deadline-Date.now())/1000))+' 秒｜答對 '+s.correct:'第 '+n+' / '+s.items.length+' 題'}
+function question(){if(!state)return;if(state.mode==='speed'&&Date.now()>=state.deadline){finish();return}if(state.index>=state.items.length){finish();return}
+const t=++epoch,s=state,d=s.items[s.index],root=$('body');s.locked=false;let ready=false;root.replaceChildren();progress();let title=element('h2','請問照片中的藥品名稱與劑量為何？'),options=element('div',undefined,'options'),choices=optionsFor(d);let actions=element('div',undefined,'controls'),feedback=element('div',undefined,'feedback');feedback.hidden=true;let next=btn('下一題',()=>{if(s.locked&&epoch===t){s.index++;question()}},'primary');next.disabled=true;
+let skip=btn('略過',()=>{if(epoch!==t||s.locked)return;s.skipped++;s.index++;question()});
+root.append(title,photo(d,ok=>{if(epoch!==t||s.locked)return;ready=ok;[...options.children].forEach(b=>b.disabled=!ok)}),options,feedback,actions);actions.append(next,skip);
+for(let x of choices){let b=btn(label(x),()=>{if(epoch!==t||!ready||s.locked)return;if(s.mode==='speed'&&Date.now()>=s.deadline){finish();return}s.locked=true;s.answered++;let ok=x.code===d.code;if(ok){s.correct++;if(s.mode==='review')wrong.delete(d.code)}else wrong.add(d.code);persist();for(let y of options.children){y.disabled=true;if(y.dataset.code===d.code)y.classList.add('good');else if(y===b)y.classList.add('bad')}feedback.textContent=(ok?'答對了！':'正確答案：')+label(d);feedback.hidden=false;next.disabled=false;skip.disabled=true;progress()});b.dataset.code=x.code;b.disabled=true;options.append(b)}
+}
+function finish(){let s=state;if(!s)return;stop();state=null;$('progress').textContent='練習完成';let root=$('body');root.replaceChildren(element('h2','本次練習結果'),element('p','答對 '+s.correct+' 題｜已答 '+s.answered+' 題｜略過 '+s.skipped+' 題'),element('p',s.answered?'正確率 '+Math.round(s.correct/s.answered*100)+'%':'尚無作答，不計分','count'),btn('返回自主學習',home,'primary'))}
+function flash(){let s=state,d=s.items[s.index],root=$('body');progress();root.replaceChildren(element('h2','看照片回想藥名'),photo(d));let info=element('div',label(d),'feedback');info.hidden=true;let controls=element('div',undefined,'controls');controls.append(btn('翻卡',()=>info.hidden=!info,'primary'),btn('上一張',()=>{s.index=(s.index+s.items.length-1)%s.items.length;flash()}),btn('下一張',()=>{s.index=(s.index+1)%s.items.length;flash()}));root.append(info,controls)}
+function gallery(){let root=$('body'),input=element('input'),list=element('div',undefined,'gallery');input.placeholder='搜尋藥品名稱、劑量或代碼';input.setAttribute('aria-label','搜尋藥品');root.append(element('h2','外觀圖鑑'),input,list);let limit=24;function render(){let term=input.value.trim().toLowerCase();list.replaceChildren();let matching=bank.filter(d=>(d.code+' '+label(d)+' '+(d.zh||'')).toLowerCase().includes(term));$('progress').textContent=matching.length+' 項';for(let d of matching.slice(0,limit)){let item=element('article',undefined,'item');let p=photo(d);item.append(p,element('p',label(d)),element('p',d.code,'muted'));list.append(item)}if(!matching.length)list.append(element('p','查無符合品項'));if(matching.length>limit)list.append(btn('顯示更多',()=>{limit+=24;render()}))}input.oninput=()=>{limit=24;render()};render()}
+$('back').onclick=home;document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(!b.disabled)open(b.dataset.mode)});
+(async()=>{try{let r=await fetch(bankUrl,{cache:'no-store'});if(!r.ok)throw Error('load');let data=await r.json();if(!Array.isArray(data.drugs))throw Error('format');let codes=new Set();bank=data.drugs.filter(d=>{if(!valid(d)||codes.has(d.code))return false;codes.add(d.code);return true});enable()}catch{$('status').textContent='照片題庫暫時無法讀取，請稍後重試。';$('hint').textContent='其他正式測驗不受影響。'}})();
+</script></body></html>

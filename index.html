@@ -47,6 +47,12 @@
         </select>
       </label>
 
+      <div id="photo-learning-entry" class="hidden" style="margin:12px 0;padding:14px;border:1px solid #547c96;border-radius:12px;background:rgba(57,124,145,.10)">
+        <strong>藥品外觀自主學習</strong>
+        <p style="margin:6px 0 12px;font-size:.9rem">辨識挑戰、60 秒限時挑戰、記憶閃卡、外觀圖鑑及錯題複習。實拍照片題庫建置中。</p>
+        <a href="photo-learning.html" style="display:inline-block;padding:10px 14px;border-radius:8px;background:#087c83;color:#fff;font-weight:700;text-decoration:none">進入自主學習</a>
+      </div>
+
       <label id="drug-group-field" class="hidden">裸錠藥品分類
         <select id="drug-learning-group">
           <option value="">請選擇分類</option>
@@ -127,5 +133,15 @@
 
   <script src="js/questions.js?v=20261019-skin-eye-bilateral"></script>
   <script src="js/game.js?v=20261124-same-ingredient-2"></script>
+  <script>
+    (function(){
+      const mode = document.getElementById('learning-mode');
+      const entry = document.getElementById('photo-learning-entry');
+      function update() { entry.classList.toggle('hidden', mode.value !== 'drug-learning'); }
+      mode.addEventListener('change', update);
+      window.addEventListener('pageshow', update);
+      update();
+    })();
+  </script>
 </body>
 </html>

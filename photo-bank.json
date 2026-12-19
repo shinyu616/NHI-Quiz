@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "description": "Only reviewed and authorized photos. Use verified: true; quizEligible: true only for cropped images without answer-revealing packaging. Fields: code, name, strength (optional), zh (optional), image (relative path under assets/photo-learning/), verified, quizEligible.",
+  "drugs": []
+}
