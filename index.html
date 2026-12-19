@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>藥學互動學習平台</title>
   <link rel="stylesheet" href="css/style.css?v=20261019-form-labels" />
+  <style>
+    .drug-hub-section{margin:22px 0 0;padding:18px;border:1px solid #d9e5ef;border-radius:16px;background:#f7fbfd}
+    .drug-hub-section h2{font-size:21px;margin:0 0 10px;color:#183e58}
+    .drug-hub-hint{color:#527185;font-size:14px;line-height:1.6;margin:0 0 14px}
+    .drug-hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .drug-hub-tile{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:8px;background:#fff;color:#19384d;border:1px solid #bacfdc;border-radius:12px;text-decoration:none;padding:16px;min-height:104px;cursor:pointer;font:inherit}
+    .drug-hub-tile strong{font-weight:700;font-size:17px}.drug-hub-tile span{font-size:14px;line-height:1.55;color:#527185}.drug-hub-tile small{font-weight:700;color:#087c83}
+    .drug-hub-tile:hover,.drug-hub-tile[aria-pressed="true"]{background:#e9f5f3;border-color:#087c83}.drug-hub-tile[aria-pressed="true"]{box-shadow:inset 0 0 0 1px #087c83}.drug-hub-tile:focus-visible{outline:3px solid #087c83;outline-offset:2px}
+    .self-study-tile{min-height:auto;border-left:4px solid #087c83}
+    @media(max-width:480px){.drug-hub-grid{grid-template-columns:1fr}.drug-hub-section{padding:14px}.drug-hub-tile{min-height:auto}}
+  </style>
 </head>
 <body>
   <main class="app-shell">
@@ -37,6 +48,26 @@
         </select>
       </label>
 
+      <div id="drug-learning-hub" class="hidden">
+        <section class="drug-hub-section" aria-labelledby="self-study-title">
+          <h2 id="self-study-title">自主學習</h2>
+          <a class="drug-hub-tile self-study-tile" href="photo-learning.html">
+            <strong>藥品外觀自主學習</strong>
+            <span>辨識挑戰、60 秒限時挑戰、記憶閃卡、外觀圖鑑及錯題複習</span>
+            <small>進入自主學習 →</small>
+          </a>
+        </section>
+
+        <section class="drug-hub-section" aria-labelledby="mock-title">
+          <h2 id="mock-title">模擬測驗</h2>
+          <p class="drug-hub-hint">選擇章節與測驗類型，每次隨機出題 10 題。</p>
+          <div id="mock-chapters" class="drug-hub-grid" role="group" aria-label="模擬測驗章節">
+            <button type="button" class="drug-hub-tile" data-chapter="bare-tablets" aria-pressed="false"><strong>裸錠藥品</strong><span>常用散裝、相似裸錠、少用散裝</span></button>
+            <button type="button" class="drug-hub-tile" data-chapter="blister-pack" aria-pressed="false"><strong>片裝藥品</strong><span>外觀辨識、劑量、適應症</span></button>
+            <button type="button" class="drug-hub-tile" data-chapter="same-ingredient" aria-pressed="false"><strong>同成分辨識</strong><span>併存劑型、劑量</span></button>
+            <button type="button" class="drug-hub-tile" data-chapter="coexisting-brands" aria-pressed="false"><strong>併存廠牌</strong><span>廠牌辨識複選題</span></button>
+          </div>
+          <div class="hidden" aria-hidden="true">
       <label id="drug-learning-field" class="hidden">認識藥品章節
         <select id="drug-learning-chapter">
           <option value="">請選擇章節</option>
@@ -47,12 +78,8 @@
         </select>
       </label>
 
-      <div id="photo-learning-entry" class="hidden" style="margin:12px 0;padding:14px;border:1px solid #547c96;border-radius:12px;background:rgba(57,124,145,.10)">
-        <strong>藥品外觀自主學習</strong>
-        <p style="margin:6px 0 12px;font-size:.9rem">辨識挑戰、60 秒限時挑戰、記憶閃卡、外觀圖鑑及錯題複習。實拍照片題庫建置中。</p>
-        <a href="photo-learning.html" style="display:inline-block;padding:10px 14px;border-radius:8px;background:#087c83;color:#fff;font-weight:700;text-decoration:none">進入自主學習</a>
-      </div>
-
+          </div>
+          <div id="mock-settings" class="hidden">
       <label id="drug-group-field" class="hidden">裸錠藥品分類
         <select id="drug-learning-group">
           <option value="">請選擇分類</option>
@@ -62,11 +89,15 @@
         </select>
       </label>
 
-      <label id="drug-practice-field" class="hidden">練習類型
+      <label id="drug-practice-field" class="hidden">測驗類型
         <select id="drug-learning-mode">
           <option value="">請先選擇章節</option>
         </select>
       </label>
+
+          </div>
+        </section>
+      </div>
 
       <label id="topic-field" class="hidden">學習主題
        <select id="topic">
@@ -136,10 +167,33 @@
   <script>
     (function(){
       const mode = document.getElementById('learning-mode');
-      const entry = document.getElementById('photo-learning-entry');
-      function update() { entry.classList.toggle('hidden', mode.value !== 'drug-learning'); }
+      const hub = document.getElementById('drug-learning-hub');
+      const chapter = document.getElementById('drug-learning-chapter');
+      const settings = document.getElementById('mock-settings');
+      const start = document.getElementById('start-btn');
+      const tiles = Array.from(document.querySelectorAll('#mock-chapters [data-chapter]'));
+      function update(){
+        const isDrug = mode.value === 'drug-learning';
+        hub.classList.toggle('hidden', !isDrug);
+        settings.classList.toggle('hidden', !isDrug || !chapter.value);
+        tiles.forEach(tile => tile.setAttribute('aria-pressed', String(tile.dataset.chapter === chapter.value)));
+        start.classList.toggle('hidden', isDrug && !chapter.value);
+        if(isDrug) start.textContent = '開始模擬測驗';
+      }
+      tiles.forEach(tile => tile.addEventListener('click', () => {
+        if(chapter.value !== tile.dataset.chapter){
+          chapter.value = tile.dataset.chapter;
+          chapter.dispatchEvent(new Event('change', {bubbles:true}));
+        }
+        update();
+      }));
       mode.addEventListener('change', update);
+      chapter.addEventListener('change', update);
       window.addEventListener('pageshow', update);
+      if(new URLSearchParams(location.search).get('mode') === 'drug-learning'){
+        mode.value = 'drug-learning';
+        mode.dispatchEvent(new Event('change', {bubbles:true}));
+      }
       update();
     })();
   </script>
