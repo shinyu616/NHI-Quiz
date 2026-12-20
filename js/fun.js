@@ -1,4 +1,4 @@
-const PREVIEW_KEY='pharmacy-learning-fun-v1';
+const PREVIEW_KEY='pharmacy-learning-nhi-audit-preview-20261220';
 let attempts=[], practiceXP=0, storageOk=true;
 try{const saved=JSON.parse(localStorage.getItem(PREVIEW_KEY)||'{}');attempts=Array.isArray(saved.attempts)?saved.attempts:[];practiceXP=Number(saved.practiceXP)||0}catch{storageOk=false}
 function persistPreview(){try{localStorage.setItem(PREVIEW_KEY,JSON.stringify({attempts,practiceXP}));storageOk=true}catch{storageOk=false}}
