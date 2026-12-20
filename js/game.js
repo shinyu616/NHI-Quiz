@@ -827,7 +827,7 @@ function appendAuditSource(container, source){
   const label=document.createElement('span');
   const approved=source && source.section && typeof source.url==='string' && source.url.startsWith('https://www.nhi.gov.tw/');
   label.textContent=approved
-    ? `官方依據：${source.section}｜版本 ${source.version}｜查核 ${source.checked}`
+    ? `官方依據：${source.section}｜版本 ${source.version}`
     : '此題尚無相符的版本查核紀錄，請參閱健保署最新規定。';
   const link=document.createElement('a');
   link.href=approved ? source.url : 'https://www.nhi.gov.tw/ch/np-2505-1.html';
