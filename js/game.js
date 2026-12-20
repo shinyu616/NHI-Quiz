@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const drugImageBase = new URL('../assets/drugs/', document.currentScript.src);
-const screens = { start: $('start-screen'), quiz: $('quiz-screen'), match: $('match-screen'), result: $('result-screen') };
+const screens = { start: $('start-screen'), quiz: $('quiz-screen'), match: $('match-screen'), result: $('result-screen'), games: $('games-screen'), history: $('history-screen') };
 // Google Apps Script 成績接收端。
 const RESULTS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyrCXiquLsV_rLpAPKzK6u1McsV2wTWKKO2nERcsu9jb4I01TZrz9JRiClpvx0RRCZo/exec';
 let state = { cardNumber:'', role:'', topic:'general', index:0, score:0, answers:[], locked:false };
@@ -455,7 +455,7 @@ $('drug-learning-chapter').addEventListener('change', () => {
 });
 $('drug-learning-group').addEventListener('change', updateDrugPractice);
 
-function show(name){ Object.entries(screens).forEach(([k,v]) => v.classList.toggle('hidden', k !== name)); }
+function show(name){ Object.entries(screens).forEach(([k,v]) => v.classList.toggle('hidden', k !== name)); if(name==='start' && typeof updateDashboard==='function') updateDashboard(); window.scrollTo(0,0); }
 
 // Fetch a fresh snapshot for each practice session.
 const QUESTION_BANK_ENDPOINT = 'https://script.google.com/macros/s/AKfycbydFb54e_RsYLx19bAnGDZyQpf0z6x_tT6kx34Kh6Hj7wCW-wPr4XanSyDvxQcChiH8sg/exec';
@@ -563,10 +563,12 @@ function startMatching(mode, cardNumber, role, chapter, group, managedQuestions)
 }
 
 function renderMatchingQuestion(){
+  $('match-review').classList.add('hidden'); $('match-download').classList.add('hidden');
   const item = matchState.questions[matchState.index];
   const total = matchState.questions.length;
   matchState.answered = false;
   $('match-progress').textContent = `${matchState.index + 1} / ${total}`;
+  updateActivity('match', matchState.answers, total);
   $('match-feedback').className = 'feedback info';
   $('match-feedback').textContent = '請選擇正確答案。';
   $('match-next-btn').classList.add('hidden');
@@ -711,6 +713,8 @@ function recordMatchingAnswer(question, selectedAnswer, correctAnswer, correct){
   $('match-feedback').textContent = correct ? '答對了！' : `答錯了，正確答案是：${correctAnswer}`;
   $('match-next-btn').textContent = matchState.index === matchState.questions.length - 1 ? '查看結果' : '下一題';
   $('match-next-btn').classList.remove('hidden');
+  updateActivity('match', matchState.answers, matchState.questions.length);
+  animateFeedback($('match-feedback'), correct);
 }
 
 $('match-next-btn').addEventListener('click', () => {
@@ -723,6 +727,7 @@ $('match-next-btn').addEventListener('click', () => {
 });
 
 function renderMatchingResult(){
+  if(matchState.completed)return; matchState.completed=true;
   const total = matchState.questions.length;
   const pct = Math.round(matchState.score / total * 100);
   $('match-title').textContent = '練習結果';
@@ -733,6 +738,8 @@ function renderMatchingResult(){
   $('match-feedback').textContent = '成績送出中…';
   $('match-next-btn').classList.add('hidden');
   submitMatchingResult(total, pct);
+  saveAttempt('認識藥品', matchingTitle(), matchState, total, pct);
+  showMatchReview(); celebrate();
 }
 
 async function submitMatchingResult(total, pct){
@@ -791,7 +798,7 @@ function renderQuestion(){
   $('question-number').textContent = `第 ${state.index + 1} 題`;
   $('question-text').textContent = item.q;
   $('progress-text').textContent = `${state.index + 1} / ${bank.length}`;
-  $('progress-bar').style.width = `${((state.index + 1)/bank.length)*100}%`;
+  updateActivity('quiz', state.answers, bank.length);
   $('feedback').className = 'feedback hidden';
   $('feedback').textContent = '';
   $('next-btn').classList.add('hidden');
@@ -823,6 +830,8 @@ function choose(choice){
   feedback.textContent = `${correct ? '答對了！' : '這題答錯了。'} ${item.explanation}`;
   $('next-btn').textContent = state.index === bank.length - 1 ? '查看成績' : '下一題';
   $('next-btn').classList.remove('hidden');
+  updateActivity('quiz', state.answers, state.questions.length);
+  animateFeedback(feedback, correct);
 }
 
 $('next-btn').addEventListener('click', () => {
@@ -832,11 +841,13 @@ $('next-btn').addEventListener('click', () => {
 });
 
 function renderResult(){
+  if(state.completed)return; state.completed=true;
   const total = state.questions.length;
   const pct = Math.round(state.score / total * 100);
   $('result-score').textContent = `${state.score} / ${total}`;
   $('result-summary').textContent = `卡號 ${maskCard(state.cardNumber)}（${state.role}）本次得分 ${pct} 分。`;
   submitResult(total, pct);
+  saveAttempt('健保給付', QUESTION_BANK[state.topic].title, state, total, pct);
   const list = $('review-list'); list.innerHTML='';
   state.answers.forEach((a, i) => {
     const div = document.createElement('div'); div.className='review-item';
@@ -847,7 +858,7 @@ function renderResult(){
       <div class="muted">解析：${escapeHtml(a.explanation)}</div>`;
     list.appendChild(div);
   });
-  show('result');
+  show('result'); celebrate();
 }
 
 $('retry-btn').addEventListener('click', () => { show('start'); });
@@ -944,3 +955,4 @@ function maskCard(card){
 }
 
 function escapeHtml(s){ return s.replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
+

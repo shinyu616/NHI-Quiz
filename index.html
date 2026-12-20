@@ -17,18 +17,19 @@
     .self-study-tile{min-height:auto;border-left:4px solid #087c83}
     @media(max-width:480px){.drug-hub-grid{grid-template-columns:1fr}.drug-hub-section{padding:14px}.drug-hub-tile{min-height:auto}}
   </style>
-</head>
+<link rel="stylesheet" href="css/fun.css?v=20261220-fun" /></head>
 <body>
-  <main class="app-shell">
+  <header class="site-head"><div class="header-inner"><span class="logo-mark">✚</span><strong>藥學互動學習平台</strong><span class="preview-tag">趣味闖關</span></div></header><main class="app-shell">
     <section id="start-screen" class="card">
-      <div class="brand">Pharmacy Learning</div>
-      <h1>藥學互動學習平台</h1>
-      <p class="subtitle">透過主題測驗與互動配對，強化藥品知識與實務應用</p>
+      <div class="hero"><div class="hero-copy"><p class="hero-kicker">PHARMACY QUEST</p><h1>藥學冒險，<br>今天開始！</h1><p>翻卡、配對、闖關，一起累積藥學實力。</p></div><div class="hero-art" aria-hidden="true"><div class="orbit"></div><div class="card-art"><span>?</span></div><div class="card-art two"><span>✚</span></div><span class="sparkle a">✦</span><span class="sparkle b">★</span><span class="sparkle c">✧</span></div></div>
+      <div class="home-main"><div class="stats"><div><span class="stat-emoji" aria-hidden="true">🏁</span><span class="stat-label">完成測驗</span><strong id="stats-attempts">0</strong></div><div><span class="stat-emoji" aria-hidden="true">⚡</span><span class="stat-label">學習積分</span><strong id="stats-xp">0 <small>XP</small></strong></div><div><span class="stat-emoji" aria-hidden="true">🏆</span><span class="stat-label">最高測驗分數</span><strong id="stats-best">—</strong></div></div>
+      <div class="dashboard-actions"><button type="button" id="history-open" class="secondary">本機學習紀錄</button></div>
+      <section class="drug-hub-section game-hub"><h2>🎮 趣味練習</h2><p class="drug-hub-hint">不用登入，先玩一局！趣味練習不計入正式成績。</p><div class="drug-hub-grid"><button type="button" class="drug-hub-tile" data-game="flash"><span class="tile-icon">▣</span><strong>藥品翻翻卡</strong><span>看照片，翻面查看藥名及規格。</span></button><button type="button" class="drug-hub-tile" data-game="pair"><span class="tile-icon">✦</span><strong>藥品配對挑戰</strong><span>將藥品圖片與正確名稱配對。</span></button></div></section><h2 class="section-title"><span class="heading-icon" aria-hidden="true">🎯</span>開始測驗任務</h2>
       <div class="notice">
-        ℹ️ 本平台內容僅供學習參考；健保給付規定與藥品資訊，請以最新官方公告及院內規範為準。
+        ℹ️ 趣味練習免登入，不計正式成績；正式測驗依原流程記錄成績。<br>本平台內容僅供學習參考；健保給付規定與藥品資訊，請以最新官方公告及院內規範為準。
       </div>
 
-      <label>輸入卡號
+      <div class="identity-grid"><label>輸入卡號
         <input id="card-number" type="text" placeholder="請輸入卡號" autocomplete="off" />
       </label>
 
@@ -39,9 +40,9 @@
           <option>PGY</option>
           <option>實習生</option>
         </select>
-      </label>
+      </label></div>
 
-      <label>學習模式
+      <label class="native-mode">學習模式
         <select id="learning-mode">
           <option value="" disabled selected hidden>請選擇學習模式</option>
           <option value="quiz">健保藥品給付規定</option>
@@ -49,18 +50,20 @@
         </select>
       </label>
 
+      <label id="mission-label">選擇學習模式</label><div class="mode-picker" role="group" aria-labelledby="mission-label"><button type="button" class="mode-btn" data-mode="drug-learning" aria-pressed="false"><span class="mode-symbol" aria-hidden="true">🔎</span><span>認識藥品</span></button><button type="button" class="mode-btn" data-mode="quiz" aria-pressed="false"><span class="mode-symbol" aria-hidden="true">📚</span><span>健保給付規定</span></button></div>
       <div id="drug-learning-hub" class="hidden">
         <section class="drug-hub-section" aria-labelledby="self-study-title">
-          <h2 id="self-study-title">自主學習</h2>
-          <a class="drug-hub-tile self-study-tile" href="photo-learning.html">
+          <h2 id="self-study-title">📖 自主學習</h2>
+          <a href="photo-learning.html" class="drug-hub-tile self-study-tile">
             <strong>藥品外觀自主學習</strong>
             <span>辨識挑戰、60 秒限時挑戰、記憶閃卡、外觀圖鑑及錯題複習</span>
-            <small>進入自主學習 →</small>
+            <small>進入自主學習</small>
           </a>
         </section>
 
+        
         <section class="drug-hub-section" aria-labelledby="mock-title">
-          <h2 id="mock-title">模擬測驗</h2>
+          <h2 id="mock-title">🎯 模擬測驗</h2>
           <p class="drug-hub-hint">選擇章節與測驗類型，每次隨機出題 10 題。</p>
           <div id="mock-chapters" class="drug-hub-grid" role="group" aria-label="模擬測驗章節">
             <button type="button" class="drug-hub-tile" data-chapter="bare-tablets" aria-pressed="false"><strong>裸錠藥品</strong><span>常用散裝、相似裸錠、少用散裝</span></button>
@@ -117,7 +120,7 @@
       </label>
 
       <button id="start-btn" class="primary">開始測驗</button>
-      <p id="start-error" class="error" aria-live="polite"></p>
+      <p id="start-error" class="error" aria-live="polite"></p></div>
     </section>
 
     <section id="match-screen" class="card hidden">
@@ -125,10 +128,10 @@
         <div><div id="match-learner-info" class="muted"></div><h2 id="match-title">藥品配對挑戰</h2></div>
         <div id="match-progress" class="progress-text"></div>
       </div>
-      <div class="match-board"><div id="match-left" class="match-column"></div><div id="match-right" class="match-column"></div></div>
+      <div class="activity-meta"><span id="match-xp">0 XP</span><span id="match-streak">連續答對 0 題</span></div><div class="progress-track"><div id="match-bar" class="progress-bar"></div></div><div class="match-board"><div id="match-left" class="match-column"></div><div id="match-right" class="match-column"></div></div>
       <div id="match-feedback" class="feedback info" aria-live="polite">請開始配對。</div>
       <button id="match-next-btn" class="primary hidden">下一題</button>
-      <button id="match-home-btn" class="secondary">返回首頁</button>
+      <div id="match-review" class="review-list hidden"></div><button id="match-download" class="primary hidden">下載個人成績</button><button id="match-home-btn" class="secondary">返回首頁</button>
     </section>
 
     <section id="quiz-screen" class="card hidden">
@@ -139,7 +142,7 @@
         </div>
         <div id="progress-text" class="progress-text"></div>
       </div>
-      <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
+      <div class="activity-meta"><span id="quiz-xp">0 XP</span><span id="quiz-streak">連續答對 0 題</span></div><div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
 
       <div class="question-block">
         <div id="question-number" class="question-number"></div>
@@ -147,24 +150,28 @@
         <div id="options" class="options"></div>
       </div>
 
-      <div id="feedback" class="feedback hidden"></div>
-      <button id="next-btn" class="primary hidden">下一題</button>
+      <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+      <button id="next-btn" class="primary hidden">下一題</button><button id="quiz-home" class="secondary">返回首頁</button>
     </section>
 
     <section id="result-screen" class="card hidden">
-      <div class="brand">完成</div>
+      <div class="result-medal" aria-hidden="true">★</div><div class="brand">完成挑戰</div>
       <h2>測驗結果</h2>
       <div id="result-score" class="score"></div>
       <p id="result-summary"></p>
-      <div id="submit-status" class="feedback info">目前為本機測試版，成績尚未回傳至 Google Sheet。</div>
+      <div id="submit-status" class="feedback info">正在確認成績回傳狀態…</div>
       <div id="review-list" class="review-list"></div>
       <button id="download-btn" class="primary">下載個人成績</button>
       <button id="retry-btn" class="primary">返回首頁</button>
     </section>
-  </main>
+  <section id="games-screen" class="card hidden"><div class="game-head"><button class="back-link" id="game-back">返回首頁</button><span id="game-counter" aria-live="polite"></span></div><h2 id="game-title">趣味練習</h2><label>選擇藥品分類<select id="game-bank"><option value="common">常用散裝</option><option value="similar">相似裸錠</option><option value="rare">少用散裝</option><option value="blister">片裝藥品</option></select></label><div class="progress-track"><div id="game-bar" class="progress-bar"></div></div><div id="game-body"></div><div class="game-footer"><p>原有藥品圖檔僅供學習，不能作為臨床調劑辨識的唯一依據。</p></div></section>
+<section id="history-screen" class="card hidden"><button class="back-link" id="history-back">返回首頁</button><h2>本機學習紀錄</h2><p class="muted">僅顯示本瀏覽器的學習紀錄（不含卡號或姓名）；共用裝置可能包含其他使用者紀錄，不是個人正式成績單。</p><div id="history-list"></div><button id="history-export" class="primary">下載本機學習紀錄 CSV</button><button id="history-clear" class="secondary">清除本機學習紀錄</button></section>
+
+<div id="confetti" aria-hidden="true"></div></main>
 
   <script src="js/questions.js?v=20261019-skin-eye-bilateral"></script>
-  <script src="js/game.js?v=20261124-same-ingredient-2"></script>
+  <script src="js/game.js?v=20261220-fun"></script>
+  <script src="js/fun.js?v=20261220-fun"></script>
   <script>
     (function(){
       const mode = document.getElementById('learning-mode');
@@ -199,5 +206,8 @@
       update();
     })();
   </script>
-</body>
+<script>
+(function(){const select=document.getElementById('learning-mode'),buttons=[...document.querySelectorAll('.mode-btn')];function sync(){buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===select.value)));}buttons.forEach(b=>b.addEventListener('click',()=>{select.value=b.dataset.mode;select.dispatchEvent(new Event('change',{bubbles:true}));sync();}));select.addEventListener('change',sync);window.addEventListener('pageshow',sync);sync();})();
+</script></body>
 </html>
+
