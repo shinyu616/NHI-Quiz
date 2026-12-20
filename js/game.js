@@ -2,7 +2,7 @@ const $ = (id) => document.getElementById(id);
 const drugImageBase = new URL('../assets/drugs/', document.currentScript.src);
 const screens = { start: $('start-screen'), quiz: $('quiz-screen'), match: $('match-screen'), result: $('result-screen'), games: $('games-screen'), history: $('history-screen') };
 // Google Apps Script 成績接收端。
-const RESULTS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyrCXiquLsV_rLpAPKzK6u1McsV2wTWKKO2nERcsu9jb4I01TZrz9JRiClpvx0RRCZo/exec';
+const RESULTS_ENDPOINT = ''; // 查核測試版：禁止成績上傳
 let state = { cardNumber:'', role:'', topic:'general', index:0, score:0, answers:[], locked:false };
 let matchState = { mode:'', cardNumber:'', role:'', questions:[], index:0, score:0, answers:[], answered:false };
 
@@ -463,6 +463,8 @@ const validText = x => typeof x === 'string' && !!x.trim();
 const validOptions = x => Array.isArray(x) && x.length === 4 && x.every(validText);
 const validIndex = x => Number.isInteger(x) && x >= 0 && x < 4;
 async function loadManagedQuestions(mode, chapter, group, topic){
+  // 測試分支固定使用經查核的健保題庫，避免正式 Google Sheets 覆蓋預覽內容。
+  if(mode === 'quiz') return QUESTION_BANK[topic].questions;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 20000);
   try {
@@ -743,6 +745,7 @@ function renderMatchingResult(){
 }
 
 async function submitMatchingResult(total, pct){
+  if(!RESULTS_ENDPOINT){ $('match-feedback').className='feedback info'; $('match-feedback').textContent='測試版：成績僅保存在此瀏覽器，不回傳。'; return; }
   const titles = {
     'image-name':'藥品圖片辨識',
     'drug-dose':'藥品劑量辨識',
@@ -812,6 +815,16 @@ function renderQuestion(){
   });
 }
 
+function appendAuditSource(container, source){
+  if(!source || !source.section || !source.url) return;
+  const row=document.createElement('div'); row.className='nhi-audit-source';
+  const label=document.createElement('span');
+  label.textContent = `官方依據：${source.section}｜版本 ${source.version}｜查核 ${source.checked}`;
+  const link=document.createElement('a');
+  link.href=source.url; link.target='_blank'; link.rel='noopener noreferrer';
+  link.textContent='查閱健保署原文 ↗';
+  row.append(label,link); container.appendChild(row);
+}
 function choose(choice){
   if(state.locked) return;
   state.locked = true;
@@ -819,7 +832,7 @@ function choose(choice){
   const item = bank[state.index];
   const correct = choice === item.answer;
   if(correct) state.score++;
-  state.answers.push({ question:item.q, choice, correctIndex:item.answer, correct, options:item.options, explanation:item.explanation });
+  state.answers.push({ question:item.q, choice, correctIndex:item.answer, correct, options:item.options, explanation:item.explanation, source:item.source });
   [...$('options').children].forEach((btn, idx) => {
     btn.disabled = true;
     if(idx === item.answer) btn.classList.add('correct');
@@ -828,6 +841,7 @@ function choose(choice){
   const feedback = $('feedback');
   feedback.className = `feedback ${correct ? 'good' : 'bad'}`;
   feedback.textContent = `${correct ? '答對了！' : '這題答錯了。'} ${item.explanation}`;
+  appendAuditSource(feedback,item.source);
   $('next-btn').textContent = state.index === bank.length - 1 ? '查看成績' : '下一題';
   $('next-btn').classList.remove('hidden');
   updateActivity('quiz', state.answers, state.questions.length);
@@ -856,6 +870,7 @@ function renderResult(){
       <div class="${a.correct ? 'right' : 'wrong-text'}">你的答案：${escapeHtml(userAns)} ${a.correct ? '✓' : '✗'}</div>
       ${a.correct ? '' : `<div class="right">正確答案：${escapeHtml(correctAns)}</div>`}
       <div class="muted">解析：${escapeHtml(a.explanation)}</div>`;
+    appendAuditSource(div,a.source);
     list.appendChild(div);
   });
   show('result'); celebrate();
