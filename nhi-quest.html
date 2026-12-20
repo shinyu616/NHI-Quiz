@@ -1,0 +1,3003 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>健保給付闖關實驗室｜新進藥師與實習生自主學習</title>
+<style>
+  :root {
+    --bg: #F8F5FF;
+    --bg-accent: #EEE8FF;
+    --surface: #FFFFFF;
+    --surface-soft: #F8FAFC;
+    --ink: #0F172A;
+    --ink-soft: #475569;
+    --ink-muted: #64748B;
+    --primary: #5C3CC4;
+    --primary-bright: #8569E8;
+    --primary-soft: #EDE6FF;
+    --amber: #D97706;
+    --amber-bright: #F59E0B;
+    --amber-soft: #FEF3C7;
+    --rose: #BE123C;
+    --rose-bright: #F43F5E;
+    --rose-soft: #FFE4E6;
+    --indigo: #4338CA;
+    --indigo-soft: #E0E7FF;
+    --emerald: #059669;
+    --emerald-soft: #D1FAE5;
+    --border: #E2E8F0;
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 10px 25px -8px rgba(15, 118, 110, 0.14), 0 4px 10px -4px rgba(15, 23, 42, 0.05);
+    --shadow-lg: 0 18px 40px -12px rgba(15, 23, 42, 0.14);
+    --radius-sm: 12px;
+    --radius-md: 18px;
+    --radius-lg: 24px;
+    --font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font);
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 8%, rgba(20, 184, 166, 0.14), transparent 36%),
+      radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.12), transparent 34%),
+      radial-gradient(circle at 50% 92%, rgba(67, 56, 202, 0.08), transparent 40%),
+      var(--bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  button, input { font-family: inherit; }
+  a { color: var(--primary); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+  }
+  .topbar-inner {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    padding: 0;
+    text-align: left;
+  }
+  .brand-logo {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #5C3CC4, #9478F4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 14px rgba(15, 118, 110, 0.25);
+  }
+  .brand-text { min-width: 0; }
+  .brand-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hud {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
+  }
+  .hud-xp { color: var(--primary); background: var(--primary-soft); border-color: #99F6E4; }
+  .hud-streak { color: var(--amber); background: var(--amber-soft); border-color: #FDE68A; }
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .icon-btn:hover { background: var(--surface-soft); transform: translateY(-1px); }
+  .icon-btn:active { transform: scale(0.95); }
+
+  /* Nav Tabs */
+  .nav-wrap {
+    max-width: 1060px;
+    margin: 14px auto 0;
+    padding: 0 16px;
+  }
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.72);
+    padding: 6px;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 10px 8px;
+    border-radius: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { background: rgba(20, 184, 166, 0.08); color: var(--primary); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #5C3CC4, #7856DF);
+    color: #FFFFFF;
+    box-shadow: 0 6px 14px rgba(15, 118, 110, 0.25);
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 18px 16px 40px;
+  }
+
+  .view { display: none; animation: fadeUp 0.28s ease; }
+  .view.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Hero Banner */
+  .hero {
+    background: linear-gradient(135deg, #4D32B1 0%, #7352DB 58%, #9679F4 100%);
+    color: #FFFFFF;
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-lg);
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: clamp(22px, 3.2vw, 30px);
+    line-height: 1.25;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+  .hero p {
+    margin: 0 0 14px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .btn-white {
+    border: none;
+    background: #FFFFFF;
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 14px;
+    padding: 11px 18px;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+    min-height: 44px;
+    transition: transform 0.15s ease;
+  }
+  .btn-white:hover { transform: translateY(-1px); }
+  .btn-ghost {
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 11px 16px;
+    border-radius: 14px;
+    cursor: pointer;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s ease;
+  }
+  .btn-ghost:hover { background: rgba(255, 255, 255, 0.24); text-decoration: none; }
+
+  .hero-rank-card {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 20px;
+    padding: 16px;
+    backdrop-filter: blur(8px);
+    position: relative;
+    z-index: 1;
+  }
+  .rank-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .rank-emoji {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+  .rank-label { font-size: 12px; opacity: 0.85; }
+  .rank-name { font-size: 18px; font-weight: 800; }
+  .xp-bar-track {
+    height: 10px;
+    background: rgba(15, 23, 42, 0.22);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .xp-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #FDE047, #F59E0B);
+    border-radius: 999px;
+    transition: width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .hero-mini-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .mini-stat {
+    background: rgba(15, 23, 42, 0.14);
+    border-radius: 12px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .mini-stat strong { display: block; font-size: 16px; font-weight: 800; }
+  .mini-stat span { font-size: 11px; opacity: 0.88; }
+
+  /* Section Title */
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-head p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  /* Quest Level Grid */
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .level-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .level-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
+  .level-card.lv1 { border-top: 5px solid #10B981; }
+  .level-card.lv2 { border-top: 5px solid #F59E0B; }
+  .level-card.lv3 { border-top: 5px solid #6366F1; }
+  .level-card.mix { border-top: 5px solid #F43F5E; }
+
+  .level-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .level-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+  .lv1 .level-icon { background: var(--emerald-soft); }
+  .lv2 .level-icon { background: var(--amber-soft); }
+  .lv3 .level-icon { background: var(--indigo-soft); }
+  .mix .level-icon { background: var(--rose-soft); }
+
+  .diff-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .diff-1 { background: var(--emerald-soft); color: var(--emerald); }
+  .diff-2 { background: var(--amber-soft); color: #B45309; }
+  .diff-3 { background: var(--indigo-soft); color: var(--indigo); }
+  .diff-mix { background: var(--rose-soft); color: var(--rose); }
+
+  .level-title { margin: 0; font-size: 18px; font-weight: 800; }
+  .level-desc { margin: 0; font-size: 13.5px; color: var(--ink-soft); line-height: 1.55; }
+  .level-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .level-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-weight: 700;
+  }
+  .bar-track {
+    flex: 1;
+    height: 8px;
+    background: #E2E8F0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+  .lv1 .bar-fill { background: #10B981; }
+  .lv2 .bar-fill { background: #F59E0B; }
+  .lv3 .bar-fill { background: #6366F1; }
+  .mix .bar-fill { background: #F43F5E; }
+
+  .btn-primary {
+    border: none;
+    background: linear-gradient(135deg, #5C3CC4, #7856DF);
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 12px 16px;
+    border-radius: 13px;
+    cursor: pointer;
+    min-height: 44px;
+    width: 100%;
+    transition: transform 0.14s ease, filter 0.14s ease;
+    box-shadow: 0 6px 16px rgba(15, 118, 110, 0.22);
+  }
+  .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-secondary {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 11px 16px;
+    border-radius: 13px;
+    cursor: pointer;
+    min-height: 44px;
+    transition: background 0.15s ease;
+  }
+  .btn-secondary:hover { background: var(--surface-soft); }
+  .btn-danger {
+    border: 1px solid #FECDD3;
+    background: var(--rose-soft);
+    color: var(--rose);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    min-height: 40px;
+  }
+
+  /* Quiz Runner */
+  .quiz-shell {
+    max-width: 780px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    box-shadow: var(--shadow-lg);
+  }
+  .quiz-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .quiz-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .quiz-question {
+    font-size: clamp(17px, 2.6vw, 21px);
+    font-weight: 800;
+    line-height: 1.5;
+    margin: 0 0 18px;
+    color: var(--ink);
+  }
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .opt-btn {
+    border: 2px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 15px;
+    padding: 14px 16px;
+    text-align: left;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 52px;
+    transition: all 0.15s ease;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--primary-bright);
+    background: #F0FDFA;
+    transform: translateX(3px);
+  }
+  .opt-letter {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    color: var(--ink-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .opt-btn.correct {
+    border-color: #10B981;
+    background: var(--emerald-soft);
+    color: #064E3B;
+  }
+  .opt-btn.correct .opt-letter {
+    background: #10B981;
+    border-color: #10B981;
+    color: #FFFFFF;
+  }
+  .opt-btn.wrong {
+    border-color: #F43F5E;
+    background: var(--rose-soft);
+    color: #881337;
+    animation: shake 0.3s ease;
+  }
+  .opt-btn.wrong .opt-letter {
+    background: #F43F5E;
+    border-color: #F43F5E;
+    color: #FFFFFF;
+  }
+  .opt-btn:disabled { cursor: default; opacity: 0.92; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  .feedback-box {
+    margin-top: 16px;
+    border-radius: 16px;
+    padding: 16px;
+    font-size: 14px;
+    line-height: 1.65;
+    animation: fadeUp 0.22s ease;
+  }
+  .feedback-box.ok {
+    background: #ECFDF5;
+    border: 1px solid #6EE7B7;
+    color: #064E3B;
+  }
+  .feedback-box.bad {
+    background: #FFF1F2;
+    border: 1px solid #FDA4AF;
+    color: #881337;
+  }
+  .feedback-title {
+    font-weight: 800;
+    font-size: 15px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .source-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+    background: #FFFFFF;
+    border: 1px solid rgba(15, 118, 110, 0.25);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .quiz-footer {
+    margin-top: 16px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  /* Duty Shift Mode (Lv.2) */
+  .shift-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: linear-gradient(135deg, #FFFBEB, #FEF3C7);
+    border: 1.5px solid #FCD34D;
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #92400E;
+    flex-wrap: wrap;
+  }
+  .shift-lifeline-btn {
+    border: 1.5px solid #F59E0B;
+    background: #FFFFFF;
+    color: #B45309;
+    font-weight: 800;
+    font-size: 12.5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 34px;
+    transition: transform 0.14s ease, background 0.14s ease;
+  }
+  .shift-lifeline-btn:hover:not(:disabled) { background: #FEF3C7; transform: translateY(-1px); }
+  .shift-lifeline-btn:disabled { opacity: 0.45; cursor: default; }
+  .shift-scene {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #FFF7ED;
+    color: #C2410C;
+    border: 1px solid #FDBA74;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .opt-btn.eliminated {
+    opacity: 0.35;
+    text-decoration: line-through;
+    background: #F1F5F9;
+    border-color: #CBD5E1;
+  }
+
+  /* Summary Card */
+  .summary-box {
+    text-align: center;
+    padding: 12px 6px;
+  }
+  .summary-trophy { font-size: 56px; line-height: 1; margin-bottom: 8px; }
+  .summary-score {
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--primary);
+    margin: 4px 0;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 18px 0;
+  }
+  .summary-tile {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .summary-tile strong { display: block; font-size: 20px; color: var(--ink); }
+  .summary-tile span { font-size: 12px; color: var(--ink-muted); }
+
+  /* Flashcards */
+  .filter-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .search-input {
+    flex: 1;
+    min-width: 180px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 14px;
+    outline: none;
+    background: var(--surface-soft);
+  }
+  .search-input:focus { border-color: var(--primary-bright); background: #FFFFFF; }
+  .filter-chip {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    min-height: 36px;
+    transition: all 0.14s ease;
+  }
+  .filter-chip:hover { border-color: var(--primary-bright); color: var(--primary); }
+  .filter-chip.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .flip-card {
+    perspective: 1000px;
+    height: 235px;
+    cursor: pointer;
+  }
+  .flip-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-style: preserve-3d;
+  }
+  .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+  .flip-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: var(--radius-md);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
+  }
+  .flip-front {
+    background: var(--surface);
+  }
+  .flip-back {
+    background: linear-gradient(155deg, #5C3CC4, #40308C);
+    color: #FFFFFF;
+    transform: rotateY(180deg);
+    border-color: #0F766E;
+  }
+  .flip-title {
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.4;
+    margin: 6px 0;
+  }
+  .flip-mnemonic {
+    font-size: 13px;
+    color: var(--primary);
+    background: var(--primary-soft);
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .flip-back-text {
+    font-size: 12.8px;
+    line-height: 1.55;
+    overflow-y: auto;
+    flex: 1;
+    margin: 6px 0;
+  }
+  .flip-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+  }
+  .master-btn {
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .master-btn.done {
+    background: #FDE047;
+    border-color: #FDE047;
+    color: #0F172A;
+  }
+
+  /* Prescription Simulator */
+  .sim-wrap {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+  .rx-card {
+    background: #FFFDF7;
+    border: 2px dashed #CBD5E1;
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+  }
+  .rx-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 2px solid #E2E8F0;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .rx-title {
+    font-size: 18px;
+    font-weight: 900;
+    color: #1E293B;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .rx-stamp {
+    position: absolute;
+    right: 20px;
+    top: 22px;
+    padding: 8px 18px;
+    border-radius: 10px;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    transform: rotate(-12deg) scale(1.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .rx-stamp.show {
+    opacity: 0.94;
+    transform: rotate(-12deg) scale(1);
+  }
+  .rx-stamp.pass {
+    border: 4px solid #059669;
+    color: #059669;
+    background: rgba(209, 250, 229, 0.92);
+  }
+  .rx-stamp.reject {
+    border: 4px solid #BE123C;
+    color: #BE123C;
+    background: rgba(255, 228, 230, 0.92);
+  }
+  .rx-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .rx-field {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .rx-field small { display: block; font-size: 11px; color: var(--ink-muted); font-weight: 700; margin-bottom: 3px; }
+  .rx-field div { font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+  .rx-order {
+    background: #F1F5F9;
+    border-left: 4px solid var(--primary);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.6;
+    margin-bottom: 18px;
+  }
+  .rx-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .stamp-btn {
+    border: none;
+    border-radius: 15px;
+    padding: 14px 16px;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    min-height: 54px;
+    transition: transform 0.14s ease, filter 0.14s ease;
+    box-shadow: var(--shadow-sm);
+  }
+  .stamp-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.04); }
+  .stamp-btn:disabled { opacity: 0.55; cursor: default; }
+  .stamp-pass { background: linear-gradient(135deg, #059669, #10B981); color: #FFFFFF; }
+  .stamp-reject { background: linear-gradient(135deg, #BE123C, #F43F5E); color: #FFFFFF; }
+
+  /* Stats & Badges */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    box-shadow: var(--shadow-md);
+  }
+  .panel h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .badge-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .badge-item {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 8px;
+    text-align: center;
+    background: var(--surface-soft);
+    opacity: 0.48;
+    filter: grayscale(0.8);
+    transition: all 0.2s ease;
+  }
+  .badge-item.unlocked {
+    opacity: 1;
+    filter: none;
+    background: linear-gradient(160deg, #FEFCE8, #FFFFFF);
+    border-color: #FDE047;
+    box-shadow: 0 6px 14px rgba(245, 158, 11, 0.14);
+  }
+  .badge-item .b-emoji { font-size: 28px; display: block; margin-bottom: 4px; }
+  .badge-item strong { display: block; font-size: 12.5px; color: var(--ink); }
+  .badge-item small { display: block; font-size: 10.5px; color: var(--ink-muted); margin-top: 2px; }
+
+  .acc-row { margin-bottom: 12px; }
+  .acc-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+
+  .wrong-item {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--rose-bright);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .wrong-item strong { display: block; font-size: 14px; margin-bottom: 4px; }
+  .wrong-item p { margin: 0; font-size: 12.8px; color: var(--ink-soft); line-height: 1.5; }
+
+  /* Footer */
+  .footer {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 0 16px 32px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.6;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 120;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--surface);
+    border-radius: 20px;
+    max-width: 380px;
+    width: 100%;
+    padding: 22px;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+  }
+  .modal-box h3 { margin: 0 0 8px; font-size: 18px; }
+  .modal-box p { margin: 0 0 18px; font-size: 14px; color: var(--ink-soft); line-height: 1.5; }
+  .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; padding: 20px; }
+    .card-grid { grid-template-columns: repeat(2, 1fr); }
+    .stats-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .topbar-inner { padding: 8px 12px; }
+    .brand-sub { display: none; }
+    .hud-pill { padding: 5px 8px; font-size: 12px; }
+    .nav-tabs { gap: 4px; padding: 4px; }
+    .tab-btn { font-size: 12.5px; padding: 9px 4px; gap: 4px; flex-direction: column; min-height: 54px; }
+    .level-grid { grid-template-columns: 1fr; }
+    .card-grid { grid-template-columns: 1fr; }
+    .rx-grid { grid-template-columns: 1fr; }
+    .rx-actions { grid-template-columns: 1fr; }
+    .badge-grid { grid-template-columns: repeat(2, 1fr); }
+    .summary-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .quiz-shell, .rx-card { padding: 16px; }
+    .rx-stamp { top: 64px; right: 12px; font-size: 16px; }
+  }
+
+.integration-notice{max-width:1100px;margin:14px auto 0;padding:10px 16px;font-size:13px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:#5a5075}
+.integration-notice a{font-weight:800;color:#5135b1;background:#eee7ff;padding:9px 12px;border-radius:10px}
+.integration-notice span{flex:1;min-width:220px;line-height:1.65}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="brand" type="button" id="brand-home">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L4 5.5V11.5C4 16.6 7.4 21.1 12 22.5C16.6 21.1 20 16.6 20 11.5V5.5L12 2Z" fill="#CCFBF1" stroke="#FFFFFF" stroke-width="1.6"/>
+          <path d="M12 7.5V15.5M8 11.5H16" stroke="#0F766E" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-title">健保給付闖關實驗室</div>
+        <div class="brand-sub">藥學實習生與新進藥師自主學習</div>
+      </div>
+    </button>
+
+    <div class="hud">
+      <div class="hud-pill hud-xp" title="累積經驗值">⭐ <span id="hud-xp">0</span> XP</div>
+      <div class="hud-pill hud-streak" title="目前連續答對">🔥 <span id="hud-streak">0</span></div>
+      <button class="icon-btn" id="sound-toggle" type="button" title="切換音效" aria-label="切換音效">🔇</button>
+    </div>
+  </div>
+</header>
+
+<div class="integration-notice"><a href="index.html">← 返回藥學互動學習平台</a><span>自主練習・進度僅存此裝置，不計正式成績。測試版：依 115/11/23 彙整版及已核對之單項修訂；院內品項待確認。</span></div>
+<div class="nav-wrap">
+  <nav class="nav-tabs" aria-label="主要導覽">
+    <button class="tab-btn active" type="button" data-tab="hub"><span>🎮</span><span>闖關大廳</span></button>
+    <button class="tab-btn" type="button" data-tab="cards"><span>🃏</span><span>速記圖鑑</span></button>
+    <button class="tab-btn" type="button" data-tab="sim"><span>🛠️</span><span>審方模擬</span></button>
+    <button class="tab-btn" type="button" data-tab="stats"><span>🏆</span><span>成就錯題</span></button>
+  </nav>
+</div>
+
+<main class="container">
+  <!-- TAB 1: HUB / QUIZ -->
+  <section id="view-hub" class="view active">
+    <div id="hub-home">
+      <div class="hero">
+        <div>
+          <div class="hero-badge">📘 依據健保署公開藥品給付規定設計</div>
+          <h1>把厚厚的健保條文，<br/>變成好玩的通關挑戰！</h1>
+          <p>從實習生新手村的「7日／30日處方」與「外用止痛藥限量」，一路升級到住院審方實戰與 PCSK9、Carbapenem 審查大師。每題答完立刻附上條文重點與官方來源！</p>
+          <div class="hero-actions">
+            <button class="btn-white" type="button" id="btn-quick-start">🚀 立刻開始 Lv.1</button>
+            <a class="btn-ghost" href="https://www.nhi.gov.tw/ch/np-2505-1.html" target="_blank" rel="noopener noreferrer">↗ 健保署官方原文</a>
+          </div>
+        </div>
+        <div class="hero-rank-card">
+          <div class="rank-row">
+            <div class="rank-emoji" id="hero-rank-emoji">🌱</div>
+            <div>
+              <div class="rank-label">目前藥師稱號</div>
+              <div class="rank-name" id="hero-rank-name">藥學小菜鳥</div>
+            </div>
+          </div>
+          <div class="xp-bar-track"><div class="xp-bar-fill" id="hero-xp-bar"></div></div>
+          <div style="font-size:12px; opacity:0.9;" id="hero-xp-next">距離下一稱號還差 120 XP</div>
+          <div class="hero-mini-stats">
+            <div class="mini-stat"><strong id="stat-mastered">0/34</strong><span>題庫掌握</span></div>
+            <div class="mini-stat"><strong id="stat-best-streak">0</strong><span>最高連勝</span></div>
+            <div class="mini-stat"><strong id="stat-cards">0/21</strong><span>圖鑑熟記</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>🎯 選擇你的挑戰難度</h2>
+        <p>本次測試版：34 題、21 張速記卡、10 個審方情境，按難度自主練習。</p>
+      </div>
+
+      <div class="level-grid" id="level-grid"></div>
+    </div>
+
+    <div id="quiz-area" style="display:none;">
+      <div class="quiz-shell" id="quiz-shell"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: FLASHCARDS -->
+  <section id="view-cards" class="view">
+    <div class="section-head">
+      <h2>🃏 健保條文速記圖鑑</h2>
+      <p>點擊卡片翻面看關鍵數字與規定，掌握後按「已熟記」累積進度</p>
+    </div>
+
+    <div class="filter-bar">
+      <div class="filter-row">
+        <input class="search-input" id="card-search" type="search" placeholder="搜尋關鍵字，例如：Ketorolac、PPI、Clozapine、LDL..." />
+        <button class="filter-chip active" type="button" data-card-diff="all">全部難度</button>
+        <button class="filter-chip" type="button" data-card-diff="1">Lv.1 基礎</button>
+        <button class="filter-chip" type="button" data-card-diff="2">Lv.2 實戰</button>
+        <button class="filter-chip" type="button" data-card-diff="3">Lv.3 大師</button>
+      </div>
+      <div class="filter-row" id="card-chapter-filters"></div>
+    </div>
+
+    <div class="card-grid" id="card-grid"></div>
+  </section>
+
+  <!-- TAB 3: SIMULATOR -->
+  <section id="view-sim" class="view">
+    <div class="section-head">
+      <h2>🛠️ 模擬處方審核室</h2>
+      <p>判斷題示的給付條件是否符合，並閱讀解析。僅為模擬練習，不代表真實處方審核或核付結果。</p>
+    </div>
+    <div class="sim-wrap" id="sim-container"></div>
+  </section>
+
+  <!-- TAB 4: STATS & MISTAKES -->
+  <section id="view-stats" class="view">
+    <div class="section-head">
+      <h2>🏆 學習成就與錯題本</h2>
+      <button class="btn-danger" type="button" id="btn-open-reset">↺ 重置學習進度</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="panel">
+        <h3>📊 各難度正確率</h3>
+        <div id="accuracy-bars"></div>
+      </div>
+      <div class="panel">
+        <h3>🎖️ 解鎖徽章</h3>
+        <div class="badge-grid" id="badge-grid"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-head" style="margin-bottom:10px;">
+        <h3 style="margin:0;">📕 我的錯題本（<span id="wrong-count">0</span>）</h3>
+        <button class="btn-secondary" type="button" id="btn-retry-wrong" style="padding:8px 14px; min-height:38px;">🔁 專練錯題</button>
+      </div>
+      <div id="wrong-list"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  本測試版僅收錄本次已核對指定條文之題目、卡片及情境；院內藥品品項及其他後續異動仍待教師確認。<br/>
+  實際健保申報、事前審查與最新條文修訂，請務必以 <a href="https://www.nhi.gov.tw/ch/np-2505-1.html" target="_blank" rel="noopener noreferrer">健保署藥品給付規定官方網頁</a> 最新公告為準。
+</footer>
+
+<!-- In-page Reset Modal -->
+<div class="modal-backdrop" id="reset-modal" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+  <div class="modal-box">
+    <div style="font-size:40px; margin-bottom:6px;">🧹</div>
+    <h3 id="reset-title">確定要重置所有進度嗎？</h3>
+    <p>這將清除目前的 XP、連勝紀錄、已熟記圖鑑與錯題本，讓你可以從零重新挑戰。</p>
+    <div class="modal-actions">
+      <button class="btn-secondary" type="button" id="btn-cancel-reset">取消</button>
+      <button class="btn-danger" type="button" id="btn-confirm-reset" style="min-height:44px; font-size:14px;">確定重置</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // ===================== GROUNDED DATA =====================
+  const OFFICIAL_LINKS = {"main": "https://www.nhi.gov.tw/ch/np-2505-1.html"};
+  const QUESTIONS = [
+  {
+    "id": "q1",
+    "level": 1,
+    "chapter": "通則",
+    "section": "通則三",
+    "prompt": "健保處方用藥日數的基本原則，下列哪一項敘述正確？",
+    "options": [
+      "一般處方每次開給 7 日以內藥量；指定之慢性疾病得一次給予 30 日以內藥量",
+      "一般處方每次可開給 14 日以內藥量；慢性疾病得一次給予 60 日以內藥量",
+      "不論急性或慢性疾病，首次門診一律以 3 日份為限",
+      "住院出院攜回藥品不受上述處方日數限制"
+    ],
+    "answer": 0,
+    "explain": "依通則三：醫師得按保險對象病情需要，每次開給 7 日以內之藥量；保險人指定之慢性疾病得一次給予 30 日以內之用藥量。住院治療出院必須攜回藥品時，其給藥量規定同上。",
+    "sourceLabel": "健保署｜通則 通則三（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=1"
+  },
+  {
+    "id": "q2",
+    "level": 1,
+    "chapter": "通則",
+    "section": "通則四(一)",
+    "prompt": "臨床上在何種情況下方符合健保給付「注射藥品」的使用原則？",
+    "options": [
+      "病人主動要求打針較快見效即可",
+      "經醫師診斷判斷病情需要且病人不能口服，或口服仍不能期待其有治療效果，並記明於病歷表者",
+      "只有住院病人才能使用注射藥品，門診一律不可使用",
+      "只要開立抗生素針劑就不需要記明於病歷表"
+    ],
+    "answer": 1,
+    "explain": "依通則四(一)：注射藥品使用時機，應以經醫師診斷後，判斷病情需要且病人不能口服，或口服仍不能期待其有治療效果，記明於病歷表者，方得為之。",
+    "sourceLabel": "健保署｜通則 通則四(一)（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=1"
+  },
+  {
+    "id": "q3",
+    "level": 1,
+    "chapter": "通則",
+    "section": "通則四(二)",
+    "prompt": "依通則四(二)規定，經醫師指導使用方法由病人持回注射之藥品中，G-CSF（如 filgrastim；lenograstim）至多可攜回幾天？",
+    "options": [
+      "至多攜回 6 天",
+      "至多攜回 14 天",
+      "至多攜回 28 天",
+      "至多攜回 3 天"
+    ],
+    "answer": 0,
+    "explain": "通則四(二)明定：G-CSF（如 filgrastim；lenograstim）至多攜回 6 天；對照其他常見品項如慢性腎衰紅血球生成素原則至多攜回 2 週、生長激素至多攜回 1 個月。",
+    "sourceLabel": "健保署｜通則 通則四(二)（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=1"
+  },
+  {
+    "id": "q4",
+    "level": 1,
+    "chapter": "通則",
+    "section": "通則九",
+    "prompt": "依健保藥品給付規定通則九，下列何者不屬於重複用藥定義的例外？",
+    "options": [
+      "長短效藥品搭配使用或不同劑型配合使用，符合藥動學或藥理特色者",
+      "緊急傷病情況下之合併使用者，符合一般醫學學理",
+      "病人覺得單吃一種藥不夠安心，要求再加開另一種同機轉藥品",
+      "本標準藥品給付規定有特別規定者"
+    ],
+    "answer": 2,
+    "explain": "依通則九(三)，重複用藥之例外僅限：(1) 長短效搭配或不同劑型配合且符合藥動/藥理特色；(2) 緊急傷病合併使用且符合學理；(3) 給付規定有特別規定者。",
+    "sourceLabel": "健保署｜通則 通則九（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=2"
+  },
+  {
+    "id": "q5",
+    "level": 1,
+    "chapter": "第1節",
+    "section": "1.1.1",
+    "prompt": "關於 Flurbiprofen 40mg 貼片（如 Flur Di Fen Patch）的健保給付規定，下列何者正確？",
+    "options": [
+      "每 4 週限處方 16 片以內，且不得開立慢性連續處方箋",
+      "每 4 週限處方 28 片以內，可開立慢性連續處方箋",
+      "可同時併用口服 NSAIDs 以加強止痛效果",
+      "外用 NSAIDs 軟膏每 4 週最多處方 100gm"
+    ],
+    "answer": 0,
+    "explain": "依 1.1.1：外用 NSAIDs 軟膏每 4 週至多 40gm；Flurbiprofen 40mg patch 每 4 週限處方 16 片以內，不得併用口服或其他外用 NSAIDs，亦不得開立慢性連續處方箋。",
+    "sourceLabel": "健保署｜第1節 1.1.1（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=4"
+  },
+  {
+    "id": "q6",
+    "level": 1,
+    "chapter": "第1節",
+    "section": "1.1.2",
+    "prompt": "關於 Ketorolac 成分注射劑的健保給付限制，下列哪一項敘述「正確」？",
+    "options": [
+      "可作為急性上呼吸道感染的例行退燒止痛使用",
+      "可用於產科順產後止痛，最多連續 7 天",
+      "限無法口服之病人術後中重度急性疼痛短期治療（≦5 天），禁止使用於產科止痛",
+      "一般 NSAIDs 注射劑每次可連續使用 10 天"
+    ],
+    "answer": 2,
+    "explain": "依 1.1.2：一般 NSAIDs 注射劑每次不可連續超過 5 天且不可作為急性上呼吸道感染例行使用；Ketorolac 注射劑限無法口服病人且為手術後中重度急性疼痛短期治療（≦5 天），惟禁止使用於產科止痛。",
+    "sourceLabel": "健保署｜第1節 1.1.2（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=4"
+  },
+  {
+    "id": "q7",
+    "level": 1,
+    "chapter": "第1節",
+    "section": "1.2.3 第5點",
+    "prompt": "依 1.2.3 規定，首次就診且尚未建立穩定醫病關係的病人，安眠藥管制藥品限處方幾日內？",
+    "options": [
+      "3 日內",
+      "7 日內",
+      "14 日內",
+      "30 日內"
+    ],
+    "answer": 1,
+    "explain": "此條適用於該節規定之 zaleplon、zolpidem、zopiclone 及 eszopiclone；初診且醫病關係尚未穩定時，限 7 日內。",
+    "sourceLabel": "健保署｜1.2.3 第5點（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=8"
+  },
+  {
+    "id": "q8",
+    "level": 1,
+    "chapter": "第10節",
+    "section": "10.1",
+    "prompt": "依第 10 節通則，門診使用抗微生物製劑原則上以不超過幾日份用量為原則？",
+    "options": [
+      "3 日份為原則，如有必要每次以 7 日為限",
+      "7 日份為原則，如有必要每次以 14 日為限",
+      "5 日份為原則，不可超過 10 日",
+      "14 日份為原則，慢性骨髓炎可開 30 日"
+    ],
+    "answer": 0,
+    "explain": "依 10.1 第 2 點：門診使用抗微生物製劑以不超過 3 日份用量為原則；如有必要，每次以 7 日為限；慢性骨髓炎病患得延長給藥日數，惟每次門診處方仍以 2 週為上限。",
+    "sourceLabel": "健保署｜第10節 10.1（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=241"
+  },
+  {
+    "id": "q9",
+    "level": 2,
+    "chapter": "第1節",
+    "section": "1.1.5",
+    "prompt": "關於第 1.1.5 節指定口服 NSAIDs（如 celecoxib）與 Nimesulide 的規定，下列何者正確？",
+    "options": [
+      "使用本類製劑者，得例行預防性併用 H2RA 或 PPI 保護胃黏膜",
+      "使用本類製劑者，可合併使用 misoprostol 降低潰瘍風險",
+      "不得預防性併用 H2RA、PPI、misoprostol 等消化性潰瘍用藥；Nimesulide 連續處方不得超過 15 日",
+      "Nimesulide 限用於慢性關節炎長期控制，每次可開 30 日"
+    ],
+    "answer": 2,
+    "explain": "依 1.1.5：使用本類製劑病患不得預防性併用乙型組織胺受體阻斷劑、氫離子幫浦阻斷劑及其他消化性潰瘍用藥，亦不得合併 misoprostol。此外 Nimesulide 限急性疼痛緩解，連續處方不得超過 15 日。",
+    "sourceLabel": "健保署｜第1節 1.1.5（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=5"
+  },
+  {
+    "id": "q10",
+    "level": 2,
+    "chapter": "第1節",
+    "section": "1.1.7",
+    "prompt": "Pregabalin 與 Duloxetine 用於纖維肌痛（fibromyalgia）給付條件中，使用 3 個月後若「pain rating scale」未減少幾分以上應予停藥？",
+    "options": [
+      "未減少 1 分以上",
+      "未減少 2 分以上",
+      "未減少 4 分以上",
+      "不需停藥，可直接調整至雙倍劑量"
+    ],
+    "answer": 1,
+    "explain": "依 1.1.7 與 1.1.8 纖維肌痛的續用條件，治療三個月時疼痛評分需至少下降 2 分，並每三個月記載評估結果；兩藥各有不同劑量上限與其他給付限制。",
+    "sourceLabel": "健保署｜第1節 1.1.7（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=5"
+  },
+  {
+    "id": "q11",
+    "level": 2,
+    "chapter": "第1節",
+    "section": "1.2.2.1",
+    "prompt": "Clozapine（如 Clozaril）在前 18 週使用期間，健保規定應如何監測與開立處方？",
+    "options": [
+      "限神經內科醫師使用，每月驗白血球，每次處方以 28 日為限",
+      "限精神科專科醫師使用，每週需作白血球檢驗，每次處方以 7 日為限",
+      "一般科醫師可開立，每 3 個月驗白血球，每次處方以 30 日為限",
+      "前 18 週不需檢驗白血球，18 週後每週檢驗"
+    ],
+    "answer": 1,
+    "explain": "依 1.2.2.1 Clozapine：限精神科專科醫師使用；前 18 週每週需作白血球檢驗，每次處方以 7 日為限；使用 18 週後每月作一次白血球檢驗；申報費用時應檢附白血球檢驗報告。",
+    "sourceLabel": "健保署｜第1節 1.2.2.1（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=7"
+  },
+  {
+    "id": "q12",
+    "level": 2,
+    "chapter": "第1節",
+    "section": "1.3.2",
+    "prompt": "醫師欲為病患處方 carbamazepine 成分藥品時，關於 HLA-B*1502 基因檢測與舊病患續用規定，下列何者正確？",
+    "options": [
+      "舊病患已服用 4 個月以上且確認未曾出現喉嚨痛、嘴巴破或皮膚症狀等類似 SJS 不良反應時，可依病情續用並提醒注意症狀",
+      "不論服用多久，每次回診都要重新執行 HLA-B*1502 檢測",
+      "即使無法確認過敏病史，新病患仍應直接使用，不可先行檢測",
+      "舊病患只要滿 1 個月無過敏就可不再提醒任何皮膚症狀"
+    ],
+    "answer": 0,
+    "explain": "依 Carbamazepine 規定：新病患若過敏病史不確認或未檢測者宜先行作 HLA-B*1502 基因檢測；舊病患已服用 4 個月以上且未出現喉嚨痛、嘴巴破或皮膚症狀等類似 SJS 反應者可續用，仍須提醒病患注意相關症狀。 另須先確認健保卡基因註記；HLA-B*1502 陽性者不得開立 carbamazepine。",
+    "sourceLabel": "健保署｜第1節 1.3.2（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=9"
+  },
+  {
+    "id": "q13",
+    "level": 2,
+    "chapter": "第7節",
+    "section": "7.1(3)-(4)",
+    "prompt": "依洛杉磯食道炎分級表（LA Classification），逆流性食道炎使用消化性潰瘍用藥的期限規定何者正確？",
+    "options": [
+      "Grade A/B 限 4 個月（需附 4 個月內報告）；Grade C/D 經消化系專科醫師確認可長期使用 1 年",
+      "Grade A/B 可長期使用 1 年；Grade C/D 終身免再檢查",
+      "不論哪一級一律以 2 個月為限",
+      "只有 Grade D 才能使用氫離子幫浦阻斷劑（PPI）"
+    ],
+    "answer": 0,
+    "explain": "依 7.1：Grade A 或 B 使用期間以 4 個月為限，申報需檢附 4 個月內有效之上消化道內視鏡或 X 光報告；Grade C 或 D 經消化系專科醫師確認後，可長期使用消化性潰瘍用藥 1 年。",
+    "sourceLabel": "健保署｜第7節 7.1(3)-(4)（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=105"
+  },
+  {
+    "id": "q14",
+    "level": 2,
+    "chapter": "第7節",
+    "section": "7.1(5)",
+    "prompt": "依 7.1(5)，符合該項給付規定之雙重抗血小板或抗凝血藥物治療病人，PPI 每日藥費上限及一般給付期間為何？",
+    "options": [
+      "每日藥費 10 元以下，最長 12 週",
+      "每日藥費 6.5 元以下，最長 16 週",
+      "每日藥費 4 元以下，最長 8 週",
+      "每日藥費 6.5 元以下，最長 24 週"
+    ],
+    "answer": 1,
+    "explain": "依 7.1(5)：相關病人得以使用每日藥費 6.5 元以下之氫離子幫浦阻斷劑（PPI），最長以 16 週為限。若曾接受內視鏡彩色圖譜證實有活動性潰瘍或上消化道出血，最長則以 1 年為限。",
+    "sourceLabel": "健保署｜第7節 7.1(5)（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=105"
+  },
+  {
+    "id": "q15",
+    "level": 2,
+    "chapter": "第7節",
+    "section": "7.1(10)-(11)",
+    "prompt": "經碳 13 尿素呼氣檢查、糞便抗原或內視鏡切片確診為幽門螺旋桿菌感染者，初次消除治療療程以多久為原則？",
+    "options": [
+      "1 週為原則",
+      "2 週為原則",
+      "4 週為原則",
+      "8 週為原則"
+    ],
+    "answer": 1,
+    "explain": "依 7.1(10)-(11)：確診後得進行初次幽門螺旋桿菌消除治療，使用時需檢附檢測報告並註明初次治療；療程以 2 週為原則，特殊病例需延長或再次治療者需附相關檢驗報告說明理由。",
+    "sourceLabel": "健保署｜第7節 7.1(10)-(11)（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=106"
+  },
+  {
+    "id": "q16",
+    "level": 2,
+    "chapter": "第10節",
+    "section": "10.1.8",
+    "prompt": "關於清淨手術預防性使用抗微生物製劑，甲類（如單純性疝氣、甲狀腺手術）與乙類（如心臟手術、人工植入物）的原則為何？",
+    "options": [
+      "甲類原則上可免用（如需用可術前一劑量）；乙類原則上不可超過 24 小時",
+      "甲類與乙類皆須常規使用至術後 72 小時",
+      "甲類必須使用第二線抗生素；乙類一律免用",
+      "乙類原則上需使用滿 7 天以防感染"
+    ],
+    "answer": 0,
+    "explain": "依 10.1.8：清淨手術甲類原則上可免用，如需用可術前一劑量（手術超 2 小時得追加一劑），限第一線；乙類原則上使用不可超過 24 小時，以第一線抗微生物製劑為主。 若需使用非第一線製劑或超過 48 小時，應詳述理由以供審查。",
+    "sourceLabel": "健保署｜第10節 10.1.8（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=242"
+  },
+  {
+    "id": "q19",
+    "level": 3,
+    "chapter": "第7節",
+    "section": "7.1 備註",
+    "prompt": "依第 7.1 節備註，「易出血性體質」建議條件包含下列何者？",
+    "options": [
+      "eGFR < 60 mL/min/1.73m²",
+      "血小板 < 150,000/mm³",
+      "第五期慢性腎臟病（eGFR < 15 mL/min/1.73m²）或透析中、血小板 < 80,000/mm³、肝臟疾病且 INR > 1.7",
+      "只要年齡滿 65 歲即符合"
+    ],
+    "answer": 2,
+    "explain": "依 7.1(5) 備註：易出血性體質建議為：(I) 第五期慢性腎臟病（eGFR < 15）或透析中；(II) 血小板 < 80,000/mm³；(III) 肝臟疾病且 INR > 1.7；(IV) 其他凝血功能不全疾病。",
+    "sourceLabel": "健保署｜第7節 7.1 備註（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=105"
+  },
+  {
+    "id": "q21",
+    "level": 3,
+    "chapter": "第10節",
+    "section": "10.5.1",
+    "prompt": "下列哪一項符合 Imipenem+cilastatin 或 Meropenem（Carbapenem 類）的健保給付條件？",
+    "options": [
+      "一般社區型輕度上呼吸道感染的門診第一線治療",
+      "培養證實有意義致病菌對其他抗微生物製劑均具抗藥性，而對 carbapenem 具有感受性",
+      "病人覺得發燒不退，未做培養直接於診所連續施打",
+      "單純性疝氣甲類清淨手術的術前預防"
+    ],
+    "answer": 1,
+    "explain": "依 10.5.1，符合條件之一即可依規定審查：有意義的致病菌對其他藥物均抗藥而對 carbapenem 敏感；其他藥物敏感但過敏且無替代；嚴重感染經其他廣效非第一線藥物仍無法控制；或感染症專科醫師會診確認並附相關紀錄。",
+    "sourceLabel": "健保署｜第10節 10.5.1（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=244"
+  },
+  {
+    "id": "q22",
+    "level": 3,
+    "chapter": "第2節",
+    "section": "血脂 ASCVD",
+    "prompt": "依 115 年 9 月 1 日生效修訂之第 2 節降血脂規定，ASCVD「極高風險」病人的 LDL-C 控制目標為何？",
+    "options": [
+      "LDL-C < 55 mg/dL（non-HDL-C < 85 mg/dL）",
+      "LDL-C < 100 mg/dL（non-HDL-C < 130 mg/dL）",
+      "LDL-C < 130 mg/dL",
+      "LDL-C < 160 mg/dL"
+    ],
+    "answer": 0,
+    "explain": "依 115/9/1 生效之降膽固醇藥物給付規定表一，ASCVD 極高風險族群的主要目標為 LDL-C 低於 55 mg/dL（次要目標 non-HDL-C 低於 85 mg/dL）。風險分類及適用表別須依官方原文判定。",
+    "sourceLabel": "健保署｜第2節 血脂 ASCVD（115/9/1 生效）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100842-f34d34af17374f04ae02e87f1ea8ac56-1.pdf#page=7"
+  },
+  {
+    "id": "q23",
+    "level": 3,
+    "chapter": "第2節",
+    "section": "PCSK9",
+    "prompt": "依 115/12/1 生效 Inclisiran 給付規定，重大心血管事件後符合申請條件且可耐受 statin 的成人病人，治療歷程與 LDL-C 門檻為何？",
+    "options": [
+      "高強度/最大耐受 statin ≧3 個月，之後再合併 ezetimibe 10mg ≧3 個月，LDL-C 仍 > 100 mg/dL",
+      "只需使用 statin 1 個月，LDL-C > 70 mg/dL 即可申請",
+      "可同時申請 Praluent 與 Leqvio 雙針併用",
+      "Leqvio 初次使用為每兩週 1 支"
+    ],
+    "answer": 0,
+    "explain": "依 2.6.4.3，符合重大心血管事件後一年內等條件者，須事前審查。可耐受 statin 者須高強度或最大耐受 statin 至少 3 個月，再併 ezetimibe 10mg 至少 3 個月，LDL-C 仍高於 100 mg/dL。statin 禁忌或確診不耐受另有申請條件。Inclisiran 不可與其他 PCSK9 血脂調節劑併用。",
+    "sourceLabel": "健保署｜2.6.4.3 Inclisiran（115/12/1 生效）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-104000-c3a0ad1e72c6482fa62f7d751e436d63-1.pdf#page=1"
+  },
+  {
+    "id": "q24",
+    "level": 3,
+    "chapter": "第1節",
+    "section": "1.3.2",
+    "prompt": "Stiripentol（Diacomit）用於符合 Dravet syndrome 給付條件的病人，持續使用滿一年後，發作頻率未減少超過多少比例應停藥？不可與何藥併用？",
+    "options": [
+      "未減少超過 20%；不可與 valproate 併用",
+      "未減少超過 30%；不可與 clobazam 併用",
+      "未減少超過 50%；不能與 cannabidiol 合併使用",
+      "未減少超過 75%；不可與 levetiracetam 併用"
+    ],
+    "answer": 2,
+    "explain": "依 1.3.2.12，Stiripentol 持續使用一年（含自費）後，全身陣攣與強直陣攣發作頻率須較治療前下降超過 50%，否則停止給付治療；不得併用 cannabidiol。",
+    "sourceLabel": "健保署｜1.3.2.12 Stiripentol",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=10"
+  },
+  {
+    "id": "q25",
+    "level": 1,
+    "chapter": "通則",
+    "section": "通則十",
+    "prompt": "依通則十規定，下列哪一項屬於健保界定之「無積極療效藥品」，不建議使用？",
+    "options": [
+      "無藥品許可證、許可證過期，或經主管機關再評估後未通過者",
+      "剛取得我國藥品許可證但上市未滿半年的新藥",
+      "價格低於新台幣 4 元的口服制酸劑",
+      "學名藥且通過生體相等性試驗者"
+    ],
+    "answer": 0,
+    "explain": "依通則十：「無積極療效藥品」包含：(一) 無藥品許可證，或許可證過期，或經主管機關再評估後未通過者；(二) 醫學專科教科書未列舉或載明不適用者；(三) 醫學專科治療手冊未列舉或載明不適用者。",
+    "sourceLabel": "健保署｜通則 通則十（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=2"
+  },
+  {
+    "id": "q26",
+    "level": 1,
+    "chapter": "第6節",
+    "section": "6.1 吸入劑",
+    "prompt": "門診有症狀時使用短效乙二型擬交感神經刺激劑定量吸入劑（MDI），每 28 天處方原則上不得超過幾支？",
+    "options": [
+      "1 支",
+      "2 支",
+      "3 支",
+      "4 支"
+    ],
+    "answer": 0,
+    "explain": "依第 6 節 6.1 吸入劑規定：短效擴張劑於有症狀時使用，使用頻率每日一般不要超過 4 到 6 次，每 28 天處方不得超過 1 支短效擴張劑。",
+    "sourceLabel": "健保署｜第6節 6.1 吸入劑（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=102"
+  },
+  {
+    "id": "q27",
+    "level": 1,
+    "chapter": "第6節",
+    "section": "6.2.5",
+    "prompt": "Montelukast 成人輕度持續支氣管哮喘給付規定中，每日限用幾粒？且病歷應詳細記載什麼？",
+    "options": [
+      "每日限用 1 粒；記載上個月發作次數、頻率及 PEFR 值變化",
+      "每日限用 2 粒；不需記載發作頻率",
+      "每日限用 1 粒；只需記載身高體重",
+      "每週限用 2 粒；需檢附胸部 CT 報告"
+    ],
+    "answer": 0,
+    "explain": "依 6.2.4，Montelukast 限 6 歲以上輕度至中度持續性氣喘病人，每日限一粒，病歷需留存前一個月發作次數、頻率與 PEFR 變化。",
+    "sourceLabel": "健保署｜6.2.4 Montelukast",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=97"
+  },
+  {
+    "id": "q28",
+    "level": 1,
+    "chapter": "第10節",
+    "section": "10.6",
+    "prompt": "口服 Terbinafine 250mg 用於甲癬治療時，手指甲癬與足趾甲癬的給付總顆數與使用期限分別為何？",
+    "options": [
+      "手指甲癬 42 顆（8 週內用完）；足趾甲癬 84 顆（16 週內用完）",
+      "手指甲癬 28 顆（4 週內用完）；足趾甲癬 56 顆（8 週內用完）",
+      "手指甲癬 84 顆（12 週內用完）；足趾甲癬 168 顆（24 週內用完）",
+      "不論手指或足趾一律限 30 顆"
+    ],
+    "answer": 0,
+    "explain": "依 10.6 規定：口服 terbinafine 250mg 每日 1 粒，手指甲癬限用 42 顆（需於 8 週內用完）；足趾甲癬限用 84 顆（需於 16 週內用完）。治療結束日起算，各在 6 及 12 個月內不得重複使用本品或其他同類口服藥品。",
+    "sourceLabel": "健保署｜第10節 10.6（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=246"
+  },
+  {
+    "id": "q29",
+    "level": 1,
+    "chapter": "第10節",
+    "section": "10.7",
+    "prompt": "單純性疱疹（頭頸部、生殖器周圍、嘴唇、口腔、陰部）發病 3 日內使用 acyclovir 或 tromantadine 外用藥膏時，每次給予藥量以幾公克為限？",
+    "options": [
+      "2 公克以內",
+      "5 公克以內",
+      "15 公克以內",
+      "40 公克以內"
+    ],
+    "answer": 1,
+    "explain": "依第 10 節規定：單純性疱疹 3 日內可使用 acyclovir 或 tromantadine 藥膏，每次給予藥量限 5 公克以內；penciclovir 藥膏用於復發性唇皰疹，每次處方以 1 支（2 公克）為原則。",
+    "sourceLabel": "健保署｜第10節 10.7（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=248"
+  },
+  {
+    "id": "q30",
+    "level": 1,
+    "chapter": "第1節",
+    "section": "1.1.4",
+    "prompt": "Tramadol HCl＋acetaminophen（如 Ultracet）用於非癌症病患超過五天時，需檢附疼痛評估報告（含 VAS 與 VRS），並每隔多久再評估乙次？",
+    "options": [
+      "每隔 1 個月",
+      "每隔 3 個月",
+      "每隔 6 個月",
+      "每隔 1 年"
+    ],
+    "answer": 1,
+    "explain": "依 1.1.4 規定：限用於中度至嚴重性疼痛病人；非癌症病患使用超過五天時，需檢附疼痛評估報告，並每隔三個月再評估乙次，內容需包括疼痛強度及疼痛緩解的 VAS 與 VRS。 另須經其他止痛藥物治療無法控制疼痛或出現嚴重副作用。",
+    "sourceLabel": "健保署｜第1節 1.1.4（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=4"
+  },
+  {
+    "id": "q31",
+    "level": 2,
+    "chapter": "第4節",
+    "section": "4.1.1",
+    "prompt": "依 4.1.1 第3項，末期腎病透析或第五期 CKD 符合 EPO 給付條件者，Hb 目標為 10 gm/dL，何時需暫停使用？",
+    "options": [
+      "Hb 超過 11 gm/dL，或接受治療第 6 週到第 8 週內 Hb 上升值未達 1 gm/dL",
+      "Hb 低於 9 gm/dL 時立即停藥",
+      "Hb 只要達到 10 gm/dL 就終身不可再使用",
+      "治療第 1 週未上升 2 gm/dL 立即停藥"
+    ],
+    "answer": 0,
+    "explain": "此為末期腎病透析或第五期 CKD 且符合原條文之病人。Hb 超過 11 gm/dL 或開始治療第 6–8 週 Hb 增幅不足 1 gm/dL 時，須暫停使用；其他適應症另依各自條文。",
+    "sourceLabel": "健保署｜第4節 4.1.1（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=70"
+  },
+  {
+    "id": "q32",
+    "level": 2,
+    "chapter": "第4節",
+    "section": "4.1 / Albumin",
+    "prompt": "依 4.2.1，肝硬化併相當腹水或水腫、或腎病症候群因嚴重蛋白尿致白蛋白下降之病人，Human Albumin 給付的血清白蛋白門檻、每日上限及檢驗期限為何？",
+    "options": [
+      "血清白蛋白 < 2.5 gm/dL、每日最多 25 gm、檢驗日期限最近 3 天以內",
+      "血清白蛋白 < 3.5 gm/dL、每日最多 50 gm、檢驗日期限最近 14 天以內",
+      "血清白蛋白 < 3.0 gm/dL、每日最多 25 gm、檢驗日期限最近 7 天以內",
+      "不需檢附白蛋白檢驗數值，每日無上限"
+    ],
+    "answer": 0,
+    "explain": "依第 4 節規定：肝硬化症（相當腹水或水腫）或腎病症候群因嚴重蛋白尿致血清白蛋白下降之病人，血清白蛋白低於 2.5 gm/dL 時方得使用，每日最多用量限 25 gm，且檢驗日期限最近 3 天以內（多次注射限上次注射後最近 3 天內結果）。",
+    "sourceLabel": "健保署｜第4節 4.1 / Albumin（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=72"
+  },
+  {
+    "id": "q34",
+    "level": 2,
+    "chapter": "第6節",
+    "section": "6.1 霧化劑",
+    "prompt": "無法有效操作 MDI 的病患，若居家繼續使用乙二型刺激劑霧化吸入劑（vial），每次處方日數與每 28 天最大劑量為何？",
+    "options": [
+      "每次處方以 1 週為限，每 28 天最大劑量為 56 小瓶（vial）",
+      "每次處方以 4 週為限，每 28 天最大劑量為 120 小瓶",
+      "每次處方以 3 天為限，每 28 天最大劑量為 12 小瓶",
+      "不限每次處方日數與月用量"
+    ],
+    "answer": 0,
+    "explain": "依第 6 節 6.1 霧化吸入劑規定：乙二型刺激劑視情況繼續居家使用，每次處方以 1 週為限，每 28 天最大劑量為 56 小瓶（vial）。",
+    "sourceLabel": "健保署｜第6節 6.1 霧化劑（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=102"
+  },
+  {
+    "id": "q35",
+    "level": 2,
+    "chapter": "第10節",
+    "section": "10.7",
+    "prompt": "Acyclovir 用於符合給付條件的帶狀疱疹病人，排除條文另訂之特殊療程後，原則療程以幾天為限？能否合併口服與外用藥膏？",
+    "options": [
+      "原則 10 天為限（疱疹性腦炎 14–21 天）；口服、注射劑及外用藥膏擇一使用，不得合併使用",
+      "原則 5 天為限；建議口服合併外用藥膏加速癒合",
+      "原則 21 天為限；三種劑型皆可併用",
+      "不限天數，用到結痂脫落為止"
+    ],
+    "answer": 0,
+    "explain": "依 10.7.1.1 第3點，除特別規定外，療程一般最多 10 天；口服、注射、外用藥膏不得合併，應擇一。特殊規格、感染部位及疱疹性腦炎另有規定。",
+    "sourceLabel": "健保署｜第10節 10.7（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=248"
+  },
+  {
+    "id": "q36",
+    "level": 2,
+    "chapter": "第5節",
+    "section": "5.6 骨鬆",
+    "prompt": "依第 5 節骨質疏鬆藥品給付條件，以下哪一項規格明列不給付男性使用？",
+    "options": [
+      "Alendronate",
+      "Zoledronate",
+      "Denosumab",
+      "Risedronate 150mg"
+    ],
+    "answer": 3,
+    "explain": "依第 5 節骨質疏鬆藥品規定：限用於停經後婦女；其中 alendronate、zoledronate、denosumab 及 risedronate 35mg 亦可使用於男性，惟 risedronate 150mg 不可使用於男性。",
+    "sourceLabel": "健保署｜第5節 5.6 骨鬆（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=94"
+  },
+  {
+    "id": "q41",
+    "level": 3,
+    "chapter": "第6節",
+    "section": "Trimbow",
+    "prompt": "依 115 年 3 月 1 日修訂之第 6 節規定，三合一吸入劑 Trimbow（100/6/12.5 mcg/dose）用於 COPD 維持治療時，病人 FEV1 須低於預測值的多少？",
+    "options": [
+      "少於預測值之 50%",
+      "少於預測值之 80%",
+      "少於預測值之 30%",
+      "不限制 FEV1 數值"
+    ],
+    "answer": 0,
+    "explain": "依 115/3/1 修訂規定：Trimbow 100/6/12.5 mcg/dose 用於 COPD 維持治療須符合重度以上（FEV1 少於預測值之 50%）及有反覆惡化病史，且已接受 ICS+LABA 仍控制不佳者。",
+    "sourceLabel": "健保署｜第6節 Trimbow（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=96"
+  },
+  {
+    "id": "q42",
+    "level": 3,
+    "chapter": "第5節",
+    "section": "5.2 生長激素",
+    "prompt": "依第 5 節病理性生長激素缺乏症繼續治療條件規定，男性與女性治療的最後骨齡期限各為幾歲？",
+    "options": [
+      "男生骨齡 16 歲、女生骨齡 14 歲",
+      "男生骨齡 18 歲、女生骨齡 16 歲",
+      "男生骨齡 14 歲、女生骨齡 12 歲",
+      "不分性別一律以骨齡 15 歲為限"
+    ],
+    "answer": 0,
+    "explain": "依第 5 節生長激素繼續治療條件（每年評估一次）：治療後第一年生長速率比治療前增加至少 3 公分/年，且最後骨齡期限為「男生骨齡 16 歲、女生骨齡 14 歲」。",
+    "sourceLabel": "健保署｜第5節 5.2 生長激素（115/11/23 彙整版）",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=88"
+  }
+];
+
+  const FLASHCARDS = [
+  {
+    "id": "c1",
+    "level": 1,
+    "chapter": "通則",
+    "title": "通則三｜處方日數",
+    "mnemonic": "口訣：一般 7 天、慢病 30 天",
+    "detail": "依通則三：醫師得按保險對象病情需要，每次開給 7 日以內之藥量；保險人指定之慢性疾病得一次給予 30 日以內之用藥量。住院治療出院必須攜回藥品時，其給藥量規定同上。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=1",
+    "sourceLabel": "健保署｜通則 通則三（115/11/23 彙整版）"
+  },
+  {
+    "id": "c2",
+    "level": 1,
+    "chapter": "通則",
+    "title": "通則四｜注射藥品原則",
+    "mnemonic": "口訣：不能口服或口服無效＋寫病歷",
+    "detail": "依通則四(一)：注射藥品使用時機，應以經醫師診斷後，判斷病情需要且病人不能口服，或口服仍不能期待其有治療效果，記明於病歷表者，方得為之。 通則四(二)明定：G-CSF（如 filgrastim；lenograstim）至多攜回 6 天；對照其他常見品項如慢性腎衰紅血球生成素原則至多攜回 2 週、生長激素至多攜回 1 個月。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=1",
+    "sourceLabel": "健保署｜通則 通則四(一)（115/11/23 彙整版）"
+  },
+  {
+    "id": "c3",
+    "level": 1,
+    "chapter": "通則",
+    "title": "通則九｜重複用藥例外",
+    "mnemonic": "口訣：長短效／不同劑型／急救／特規",
+    "detail": "依通則九(三)，重複用藥之例外僅限：(1) 長短效搭配或不同劑型配合且符合藥動/藥理特色；(2) 緊急傷病合併使用且符合學理；(3) 給付規定有特別規定者。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=2",
+    "sourceLabel": "健保署｜通則 通則九（115/11/23 彙整版）"
+  },
+  {
+    "id": "c4",
+    "level": 1,
+    "chapter": "第1節",
+    "title": "1.1.1｜外用 NSAIDs",
+    "mnemonic": "口訣：軟膏 40g、貼片 16 片、禁慢箋",
+    "detail": "依 1.1.1：外用 NSAIDs 軟膏每 4 週至多 40gm；Flurbiprofen 40mg patch 每 4 週限處方 16 片以內，不得併用口服或其他外用 NSAIDs，亦不得開立慢性連續處方箋。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=4",
+    "sourceLabel": "健保署｜第1節 1.1.1（115/11/23 彙整版）"
+  },
+  {
+    "id": "c5",
+    "level": 1,
+    "chapter": "第1節",
+    "title": "1.1.2｜Ketorolac 針劑",
+    "mnemonic": "口訣：術後≦5 天、禁產科止痛",
+    "detail": "依 1.1.2：一般 NSAIDs 注射劑每次不可連續超過 5 天且不可作為急性上呼吸道感染例行使用；Ketorolac 注射劑限無法口服病人且為手術後中重度急性疼痛短期治療（≦5 天），惟禁止使用於產科止痛。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=4",
+    "sourceLabel": "健保署｜第1節 1.1.2（115/11/23 彙整版）"
+  },
+  {
+    "id": "c6",
+    "level": 1,
+    "chapter": "第1節",
+    "title": "1.2.3｜安眠藥初診",
+    "mnemonic": "口訣：首次就診限 7 天",
+    "detail": "此條適用於該節規定之 zaleplon、zolpidem、zopiclone 及 eszopiclone；初診且醫病關係尚未穩定時，限 7 日內。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=8",
+    "sourceLabel": "健保署｜1.2.3 第5點（115/11/23 彙整版）"
+  },
+  {
+    "id": "c7",
+    "level": 1,
+    "chapter": "第10節",
+    "title": "10.1｜門診抗生素日數",
+    "mnemonic": "口訣：原則 3 天、必要 7 天、骨髓炎 2 週",
+    "detail": "依 10.1 第 2 點：門診使用抗微生物製劑以不超過 3 日份用量為原則；如有必要，每次以 7 日為限；慢性骨髓炎病患得延長給藥日數，惟每次門診處方仍以 2 週為上限。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=241",
+    "sourceLabel": "健保署｜第10節 10.1（115/11/23 彙整版）"
+  },
+  {
+    "id": "c8",
+    "level": 2,
+    "chapter": "第1節",
+    "title": "1.1.5｜COX-2 與胃藥",
+    "mnemonic": "口訣：禁預防性併胃藥；Nimesulide ≦15 日",
+    "detail": "依 1.1.5：使用本類製劑病患不得預防性併用乙型組織胺受體阻斷劑、氫離子幫浦阻斷劑及其他消化性潰瘍用藥，亦不得合併 misoprostol。此外 Nimesulide 限急性疼痛緩解，連續處方不得超過 15 日。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=5",
+    "sourceLabel": "健保署｜第1節 1.1.5（115/11/23 彙整版）"
+  },
+  {
+    "id": "c9",
+    "level": 2,
+    "chapter": "第1節",
+    "title": "纖維肌痛｜續用條件",
+    "mnemonic": "口訣：3 個月、疼痛評分下降 2 分",
+    "detail": "依 1.1.7 與 1.1.8 纖維肌痛的續用條件，治療三個月時疼痛評分需至少下降 2 分，並每三個月記載評估結果；兩藥各有不同劑量上限與其他給付限制。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=5",
+    "sourceLabel": "健保署｜第1節 1.1.7（115/11/23 彙整版）"
+  },
+  {
+    "id": "c10",
+    "level": 2,
+    "chapter": "第1節",
+    "title": "1.2.2.1｜Clozapine",
+    "mnemonic": "口訣：前 18 週週驗 WBC＋7 天",
+    "detail": "依 1.2.2.1 Clozapine：限精神科專科醫師使用；前 18 週每週需作白血球檢驗，每次處方以 7 日為限；使用 18 週後每月作一次白血球檢驗；申報費用時應檢附白血球檢驗報告。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=7",
+    "sourceLabel": "健保署｜第1節 1.2.2.1（115/11/23 彙整版）"
+  },
+  {
+    "id": "c11",
+    "level": 2,
+    "chapter": "第1節",
+    "title": "Carbamazepine 基因檢測",
+    "mnemonic": "口訣：新案宜驗 1502、舊案滿 4 月",
+    "detail": "依 Carbamazepine 規定：新病患若過敏病史不確認或未檢測者宜先行作 HLA-B*1502 基因檢測；舊病患已服用 4 個月以上且未出現喉嚨痛、嘴巴破或皮膚症狀等類似 SJS 反應者可續用，仍須提醒病患注意相關症狀。 另須先確認健保卡基因註記；HLA-B*1502 陽性者不得開立 carbamazepine。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=9",
+    "sourceLabel": "健保署｜第1節 1.3.2（115/11/23 彙整版）"
+  },
+  {
+    "id": "c12",
+    "level": 2,
+    "chapter": "第7節",
+    "title": "7.1｜逆流性食道炎 LA 分級",
+    "mnemonic": "口訣：A/B 給 4 月；C/D 給 1 年",
+    "detail": "依 7.1：Grade A 或 B 使用期間以 4 個月為限，申報需檢附 4 個月內有效之上消化道內視鏡或 X 光報告；Grade C 或 D 經消化系專科醫師確認後，可長期使用消化性潰瘍用藥 1 年。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=105",
+    "sourceLabel": "健保署｜第7節 7.1(3)-(4)（115/11/23 彙整版）"
+  },
+  {
+    "id": "c13",
+    "level": 2,
+    "chapter": "第7節",
+    "title": "7.1(5)｜雙抗/抗凝血 PPI",
+    "mnemonic": "口訣：每日 6.5 元以下，最長 16 週",
+    "detail": "依 7.1(5)：相關病人得以使用每日藥費 6.5 元以下之氫離子幫浦阻斷劑（PPI），最長以 16 週為限。若曾接受內視鏡彩色圖譜證實有活動性潰瘍或上消化道出血，最長則以 1 年為限。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=105",
+    "sourceLabel": "健保署｜第7節 7.1(5)（115/11/23 彙整版）"
+  },
+  {
+    "id": "c14",
+    "level": 2,
+    "chapter": "第10節",
+    "title": "10.1.8｜預防性抗生素",
+    "mnemonic": "口訣：甲類免用、乙類≦24 小時",
+    "detail": "依 10.1.8：清淨手術甲類原則上可免用，如需用可術前一劑量（手術超 2 小時得追加一劑），限第一線；乙類原則上使用不可超過 24 小時，以第一線抗微生物製劑為主。 若需使用非第一線製劑或超過 48 小時，應詳述理由以供審查。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=242",
+    "sourceLabel": "健保署｜第10節 10.1.8（115/11/23 彙整版）"
+  },
+  {
+    "id": "c16",
+    "level": 3,
+    "chapter": "第7節",
+    "title": "7.1 備註｜易出血性體質",
+    "mnemonic": "口訣：eGFR<15、PLT<8萬、INR>1.7",
+    "detail": "依 7.1(5) 備註：易出血性體質建議為：(I) 第五期慢性腎臟病（eGFR < 15）或透析中；(II) 血小板 < 80,000/mm³；(III) 肝臟疾病且 INR > 1.7；(IV) 其他凝血功能不全疾病。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=105",
+    "sourceLabel": "健保署｜第7節 7.1 備註（115/11/23 彙整版）"
+  },
+  {
+    "id": "c17",
+    "level": 3,
+    "chapter": "第2節",
+    "title": "ASCVD 極高風險目標",
+    "mnemonic": "口訣：LDL-C < 55 mg/dL",
+    "detail": "依 115/9/1 生效之降膽固醇藥物給付規定表一，ASCVD 極高風險族群的主要目標為 LDL-C 低於 55 mg/dL（次要目標 non-HDL-C 低於 85 mg/dL）。風險分類及適用表別須依官方原文判定。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100842-f34d34af17374f04ae02e87f1ea8ac56-1.pdf#page=7",
+    "sourceLabel": "健保署｜第2節 血脂 ASCVD（115/9/1 生效）"
+  },
+  {
+    "id": "c18",
+    "level": 3,
+    "chapter": "第2節",
+    "title": "Inclisiran｜申請條件（可耐受 statin 者）",
+    "mnemonic": "口訣：3+3 月後 >100；不可併用",
+    "detail": "依 2.6.4.3，符合重大心血管事件後一年內等條件者，須事前審查。可耐受 statin 者須高強度或最大耐受 statin 至少 3 個月，再併 ezetimibe 10mg 至少 3 個月，LDL-C 仍高於 100 mg/dL。statin 禁忌或確診不耐受另有申請條件。Inclisiran 不可與其他 PCSK9 血脂調節劑併用。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-104000-c3a0ad1e72c6482fa62f7d751e436d63-1.pdf#page=1",
+    "sourceLabel": "健保署｜2.6.4.3 Inclisiran（115/12/1 生效）"
+  },
+  {
+    "id": "c19",
+    "level": 1,
+    "chapter": "第6節",
+    "title": "成人短效吸入劑｜MDI",
+    "mnemonic": "口訣：28 天 1 支",
+    "detail": "依第 6 節 6.1 吸入劑規定：短效擴張劑於有症狀時使用，使用頻率每日一般不要超過 4 到 6 次，每 28 天處方不得超過 1 支短效擴張劑。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=102",
+    "sourceLabel": "健保署｜第6節 6.1 吸入劑（115/11/23 彙整版）"
+  },
+  {
+    "id": "c20",
+    "level": 1,
+    "chapter": "第10節",
+    "title": "10.6｜Terbinafine 甲癬",
+    "mnemonic": "口訣：手 42 顆(8週) / 腳 84 顆(16週)",
+    "detail": "依 10.6 規定：口服 terbinafine 250mg 每日 1 粒，手指甲癬限用 42 顆（需於 8 週內用完）；足趾甲癬限用 84 顆（需於 16 週內用完）。治療結束日起算，各在 6 及 12 個月內不得重複使用本品或其他同類口服藥品。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=246",
+    "sourceLabel": "健保署｜第10節 10.6（115/11/23 彙整版）"
+  },
+  {
+    "id": "c22",
+    "level": 2,
+    "chapter": "第4節",
+    "title": "Human Albumin 規定",
+    "mnemonic": "口訣：<2.5、≦25g/天、3 天內報告",
+    "detail": "依第 4 節規定：肝硬化症（相當腹水或水腫）或腎病症候群因嚴重蛋白尿致血清白蛋白下降之病人，血清白蛋白低於 2.5 gm/dL 時方得使用，每日最多用量限 25 gm，且檢驗日期限最近 3 天以內（多次注射限上次注射後最近 3 天內結果）。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=72",
+    "sourceLabel": "健保署｜第4節 4.1 / Albumin（115/11/23 彙整版）"
+  },
+  {
+    "id": "c23",
+    "level": 2,
+    "chapter": "第10節",
+    "title": "10.7｜Acyclovir 療程及劑型",
+    "mnemonic": "一般最多 10 天（特殊規定除外）",
+    "detail": "依 10.7.1.1 第3點，除特別規定外，療程一般最多 10 天；口服、注射、外用藥膏不得合併，應擇一。特殊規格、感染部位及疱疹性腦炎另有規定。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=248",
+    "sourceLabel": "健保署｜第10節 10.7（115/11/23 彙整版）"
+  }
+];
+
+  const SIM_CASES = [
+  {
+    "id": "s1",
+    "chapter": "第10節 10.1",
+    "patient": "32 歲男性｜門診",
+    "dx": "急性細菌性鼻竇炎（病歷已記載膿性鼻涕與壓痛）",
+    "order": "Amoxicillin 500mg TID × 3 日份（第一線口服抗生素）",
+    "verdict": "pass",
+    "explain": "符合第 10.1 節原則：有細菌性感染臨床佐證，且門診使用抗微生物製劑以不超過 3 日份用量為原則。僅代表符合題示之日數及感染條件。 實際申報仍須逐項審核其他規定與病歷。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=241"
+  },
+  {
+    "id": "s2",
+    "chapter": "第1節 1.1.1",
+    "patient": "68 歲女性｜門診慢性連續處方箋",
+    "dx": "右膝退化性關節炎",
+    "order": "Flurbiprofen 40mg patch（16 片/4週）開立 3 個月慢箋 ＋ 同時口服 Celecoxib 200mg QD",
+    "verdict": "reject",
+    "explain": "雙重題示條件不符。依 1.1.1 規定，Flurbiprofen 40mg 貼片不得同時併用口服或其他外用 NSAIDs，且不得開立慢性連續處方箋。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=4"
+  },
+  {
+    "id": "s3",
+    "chapter": "第1節 1.1.2",
+    "patient": "29 歲女性｜產後病房",
+    "dx": "自然產產後會陰傷口中度疼痛（無法口服）",
+    "order": "Ketorolac 30mg/mL IV Q6H × 2 天",
+    "verdict": "reject",
+    "explain": "題示條件不符。依 1.1.2 第 2 點，Ketorolac 注射劑雖可用於無法口服病人術後中重度急性疼痛（≦5 天），但明確「禁止使用於產科止痛」。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=4"
+  },
+  {
+    "id": "s4",
+    "chapter": "第1節 1.2.2.1",
+    "patient": "41 歲男性｜精神科門診",
+    "dx": "難治型思覺失調症（Clozapine 初次啟用第 4 週）",
+    "order": "Clozapine 100mg QD × 28 日份（未檢附白血球檢驗報告）",
+    "verdict": "reject",
+    "explain": "題示條件不符。依 1.2.2.1 規定，Clozapine 前 18 週使用期間每週需作白血球檢驗，且每次處方以 7 日為限，申報費用時應檢附檢驗報告。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=7"
+  },
+  {
+    "id": "s5",
+    "chapter": "第7節 7.1(4)",
+    "patient": "58 歲男性｜胃腸肝膽科門診",
+    "dx": "上消化道內視鏡確診逆流性食道炎 LA Grade C（消化系專科醫師確認）",
+    "order": "Esomeprazole 40mg QD × 30 日份（持續治療中，第 5 個月）",
+    "verdict": "pass",
+    "explain": "符合題示條件。依 7.1(4) 規定，LA Grade C 或 Grade D 重度逆流性食道炎經消化系專科醫師確認後，可長期使用消化性潰瘍用藥 1 年。 實際申報仍須逐項審核其他規定與病歷。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=105"
+  },
+  {
+    "id": "s6",
+    "chapter": "第2節 PCSK9",
+    "patient": "63 歲男性｜心臟科門診",
+    "dx": "心肌梗塞病史（高血脂未達標）",
+    "order": "目前使用 Praluent（Alirocumab）每兩週 1 支，同時再事前審查申請 Leqvio（Inclisiran）併用",
+    "verdict": "reject",
+    "explain": "題示條件不符。依 115 年 12 月 1 日生效之第 2 節 PCSK9 規定，Praluent、Repatha、Leqvio 本類藥品「不可同時使用，僅得擇一申請」。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-104000-c3a0ad1e72c6482fa62f7d751e436d63-1.pdf#page=1"
+  },
+  {
+    "id": "s7",
+    "chapter": "第10節 10.7",
+    "patient": "45 歲女性｜皮膚科門診",
+    "dx": "帶狀疱疹侵犯三叉神經第一分枝（VI 皮節）",
+    "order": "Acyclovir 800mg PO 5×/day × 7 天 ＋ Acyclovir 5% 藥膏 5g 同時併用",
+    "verdict": "reject",
+    "explain": "題示條件不符。依 10.7 規定，acyclovir 的口服、注射劑與外用藥膏應「擇一使用，不得合併使用」。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=248"
+  },
+  {
+    "id": "s8",
+    "chapter": "第4節 Albumin",
+    "patient": "62 歲男性｜肝膽腸胃科病房",
+    "dx": "肝硬化併相當腹水（昨天抽血血清白蛋白 2.1 gm/dL）",
+    "order": "Human Albumin 20 gm/day IV（填寫申報表並附原始醫囑單）",
+    "verdict": "pass",
+    "explain": "符合題示條件。血清白蛋白 < 2.5 gm/dL、每日用量 ≦ 25 gm、檢驗日期在最近 3 天內，且依規定檢附申報表。 實際申報仍須逐項審核其他規定與病歷。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=72"
+  },
+  {
+    "id": "s9",
+    "chapter": "第5節 骨鬆",
+    "patient": "74 歲男性｜骨科門診",
+    "dx": "原發性骨質疏鬆合併脊椎壓迫性骨折",
+    "order": "Risedronate 150mg PO 每月 1 錠",
+    "verdict": "reject",
+    "explain": "題示條件不符。依第 5 節規定，risedronate 35mg 亦可使用於男性，但「risedronate 150mg 不可使用於男性」。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=94"
+  },
+  {
+    "id": "s10",
+    "chapter": "第6節 6.2.4",
+    "patient": "26 歲女性｜胸腔內科門診",
+    "dx": "輕度持續支氣管哮喘（病歷已詳載上月發作次數、頻率與 PEFR 值）",
+    "order": "Montelukast 10mg PO QD × 30 日份（每日 1 粒）",
+    "verdict": "pass",
+    "explain": "符合題示條件。符合輕度持續氣喘適應症、病歷已詳載發作與 PEFR 紀錄，且每日限用 1 粒。 實際申報仍須逐項審核其他規定與病歷。",
+    "sourceUrl": "https://www.nhi.gov.tw/ch/dl-100717-e456d68a6e9d4085b4ab7a2c7e37296a-1.pdf#page=97"
+  }
+];
+
+  const LEVEL_META = [
+    {
+      id: "1", cls: "lv1", icon: "🌱", badge: "Lv.1 入門", badgeCls: "diff-1",
+      title: "實習生新手村",
+      desc: "練習通則、外用止痛藥、安眠藥、短效吸入劑及門診抗微生物劑。",
+      tags: ["通則", "1.1 止痛", "6.1 吸入劑", "10.6 甲癬"],
+      total: 14
+    },
+    {
+      id: "2", cls: "lv2", icon: "🩺", badge: "Lv.2 進階", badgeCls: "diff-2",
+      title: "值班審方實戰",
+      desc: "每班快閃抽 8 題實戰（13 題題庫），附值班情境與「呼叫學姊刪題」求救道具！",
+      tags: ["每班 8 題", "呼叫學姊", "1.1.5~7", "4.1/7.1"],
+      total: 13
+    },
+    {
+      id: "3", cls: "lv3", icon: "👑", badge: "Lv.3 大師", badgeCls: "diff-3",
+      title: "健保審查大師",
+      desc: "挑戰 ASCVD、Inclisiran、Trimbow、抗微生物劑與生長激素等給付條文。",
+      tags: ["ASCVD/Inclisiran", "Trimbow", "生長激素", "10.5"],
+      total: 7
+    },
+    {
+      id: "mix", cls: "mix", icon: "🔥", badge: "隨機 12 題", badgeCls: "diff-mix",
+      title: "綜合快問快答",
+      desc: "從 34 題全範圍隨機抽出 12 題混合挑戰，連勝答對可賺取額外 XP 加成！",
+      tags: ["全範圍混合", "連勝加成", "考前衝刺"],
+      total: 12
+    }
+  ];
+
+
+  const DUTY_SCENES = {
+    q9: "🖥️ 門診審方紅燈跳出：COX-2 併用胃藥警示",
+    q10: "📞 疼痛門診來電：評估 3 個月續用條件",
+    q11: "🚨 精神科發藥警示：Clozapine 檢驗與日數",
+    q12: "💊 領藥櫃檯提問：Carbamazepine 基因檢測",
+    q13: "🧾 健保預審提示：LA 食道炎分級期限",
+    q14: "🩺 心臟科會診詢問：雙抗/NOAC 併 PPI 額度",
+    q15: "📋 胃腸科處方確認：幽門桿菌除菌療程",
+    q16: "🏥 開刀房護理師急電：預防性抗生素時長",
+    q31: "🧪 腎臟科檢驗警示：EPO 血紅素數值",
+    q32: "📞 病房護理師詢問：Albumin 檢驗效期與上限",
+    q33: "🚨 腫瘤科發藥警示：G-CSF 血球停藥標準",
+    q34: "💊 居家照護提問：霧化吸入劑 28 天上限",
+    q35: "🖥️ 皮膚科審方警示：Acyclovir 劑型併用檢查",
+    q36: "🧾 骨科處方攔截：骨鬆藥品性別適應症"
+  };
+
+  const RANKS = [
+    { min: 0, name: "藥學小菜鳥", emoji: "🌱" },
+    { min: 120, name: "審方練習生", emoji: "📋" },
+    { min: 280, name: "臨床小尖兵", emoji: "🩺" },
+    { min: 480, name: "健保守護神", emoji: "🛡️" },
+    { min: 700, name: "藥師大宗師", emoji: "👑" }
+  ];
+
+  const BADGES = [
+    { id: "first_win", emoji: "✨", title: "初試啼聲", desc: "答對第 1 題", check: s => s.totalCorrect >= 1 },
+    { id: "streak5", emoji: "🔥", title: "五連勝達人", desc: "最高連勝達 5 題", check: s => s.bestStreak >= 5 },
+    { id: "lv1_clear", emoji: "🌱", title: "新手村畢業", desc: "完成 Lv.1 關卡", check: s => s.completedLevels.includes("1") },
+    { id: "lv2_clear", emoji: "🩺", title: "值班好夥伴", desc: "完成 Lv.2 關卡", check: s => s.completedLevels.includes("2") },
+    { id: "lv3_clear", emoji: "👑", title: "審查大師", desc: "完成 Lv.3 關卡", check: s => s.completedLevels.includes("3") },
+    { id: "sim_pro", emoji: "🪪", title: "鐵面審方官", desc: "審方模擬答對 5 題", check: s => s.simCorrectCount >= 5 }
+  ];
+
+  // ===================== STATE =====================
+  const STORE_KEY = "nhi_reimbursement_quest_review_20261220";
+  const DEFAULT_STATE = {
+    xp: 0,
+    streak: 0,
+    bestStreak: 0,
+    totalCorrect: 0,
+    completedLevels: [],
+    answeredMap: {},      // qid -> { correct: boolean, level: number }
+    wrongIds: [],
+    masteredCards: [],
+    simIndex: 0,
+    simResults: {},       // sid -> boolean (correct verdict)
+    soundEnabled: false
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      const parsed = JSON.parse(raw);
+      return {
+        ...DEFAULT_STATE,
+        ...parsed,
+        completedLevels: Array.isArray(parsed.completedLevels) ? parsed.completedLevels : [],
+        wrongIds: Array.isArray(parsed.wrongIds) ? parsed.wrongIds : [],
+        masteredCards: Array.isArray(parsed.masteredCards) ? parsed.masteredCards : [],
+        answeredMap: parsed.answeredMap && typeof parsed.answeredMap === "object" ? parsed.answeredMap : {},
+        simResults: parsed.simResults && typeof parsed.simResults === "object" ? parsed.simResults : {}
+      };
+    } catch {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+  }
+
+  let state = loadState();
+  function saveState() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  // Runtime quiz session
+  let session = null;
+  let cardFilter = { diff: "all", chapter: "全部", search: "" };
+
+  // ===================== AUDIO & CONFETTI =====================
+  let audioCtx = null;
+  function playTone(type) {
+    if (!state.soundEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const playNote = (freq, start, dur, wave = "sine", vol = 0.08) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(vol, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + dur + 0.02);
+      };
+      if (type === "correct") {
+        playNote(523.25, now, 0.14);
+        playNote(659.25, now + 0.07, 0.18);
+        playNote(783.99, now + 0.14, 0.24);
+      } else if (type === "wrong") {
+        playNote(260, now, 0.16, "triangle", 0.07);
+        playNote(210, now + 0.11, 0.22, "triangle", 0.06);
+      } else if (type === "clear") {
+        playNote(523.25, now, 0.15);
+        playNote(659.25, now + 0.1, 0.15);
+        playNote(783.99, now + 0.2, 0.15);
+        playNote(1046.5, now + 0.3, 0.38);
+      } else if (type === "stamp") {
+        playNote(180, now, 0.08, "square", 0.05);
+      }
+    } catch {}
+  }
+
+  let confettiAnim = null;
+  function launchConfetti() {
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const colors = ["#14B8A6", "#F59E0B", "#F43F5E", "#6366F1", "#10B981", "#FDE047"];
+    const pieces = Array.from({ length: 75 }, () => ({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * 140,
+      w: 6 + Math.random() * 8,
+      h: 8 + Math.random() * 8,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vx: -2.2 + Math.random() * 4.4,
+      vy: 3.2 + Math.random() * 4.2,
+      rot: Math.random() * 360,
+      vrot: -8 + Math.random() * 16
+    }));
+    if (confettiAnim) cancelAnimationFrame(confettiAnim);
+    let frames = 0;
+    const draw = () => {
+      frames++;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vrot; p.vy += 0.06;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      if (frames < 120) confettiAnim = requestAnimationFrame(draw);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    };
+    confettiAnim = requestAnimationFrame(draw);
+  }
+
+  // ===================== HELPERS =====================
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function getRank(xp) {
+    let idx = 0;
+    for (let i = 0; i < RANKS.length; i++) if (xp >= RANKS[i].min) idx = i;
+    const current = RANKS[idx];
+    const next = RANKS[idx + 1] || null;
+    const pct = next ? Math.min(100, Math.round(((xp - current.min) / (next.min - current.min)) * 100)) : 100;
+    return { current, next, pct };
+  }
+  function simCorrectCount() {
+    return Object.values(state.simResults).filter(Boolean).length;
+  }
+
+  // ===================== RENDER HUD & TABS =====================
+  function updateHud() {
+    document.getElementById("hud-xp").textContent = state.xp;
+    document.getElementById("hud-streak").textContent = state.streak;
+    document.getElementById("sound-toggle").textContent = state.soundEnabled ? "🔊" : "🔇";
+
+    const { current, next, pct } = getRank(state.xp);
+    document.getElementById("hero-rank-emoji").textContent = current.emoji;
+    document.getElementById("hero-rank-name").textContent = current.name;
+    document.getElementById("hero-xp-bar").style.width = pct + "%";
+    document.getElementById("hero-xp-next").textContent = next
+      ? `距離「${next.name}」還差 ${next.min - state.xp} XP`
+      : "已達最高藥師稱號！繼續挑戰保持巔峰";
+
+    const mastered = Object.values(state.answeredMap).filter(v => v.correct).length;
+    document.getElementById("stat-mastered").textContent = `${mastered}/${QUESTIONS.length}`;
+    document.getElementById("stat-best-streak").textContent = state.bestStreak;
+    document.getElementById("stat-cards").textContent = `${state.masteredCards.length}/${FLASHCARDS.length}`;
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.tab === tabName);
+    });
+    document.querySelectorAll(".view").forEach(v => {
+      v.classList.toggle("active", v.id === `view-${tabName}`);
+    });
+    if (tabName === "hub") {
+      document.getElementById("hub-home").style.display = "block";
+      document.getElementById("quiz-area").style.display = "none";
+      renderLevels();
+    } else if (tabName === "cards") {
+      renderFlashcards();
+    } else if (tabName === "sim") {
+      renderSim();
+    } else if (tabName === "stats") {
+      renderStats();
+    }
+    updateHud();
+  }
+
+  // ===================== HUB LEVELS =====================
+  function renderLevels() {
+    const grid = document.getElementById("level-grid");
+    grid.innerHTML = LEVEL_META.map(m => {
+      let done = 0;
+      if (m.id === "mix") {
+        done = state.completedLevels.includes("mix") ? m.total : 0;
+      } else {
+        done = QUESTIONS.filter(q => String(q.level) === m.id && state.answeredMap[q.id]?.correct).length;
+      }
+      const pct = Math.round((done / m.total) * 100);
+      const cleared = state.completedLevels.includes(m.id);
+      return `
+        <article class="level-card ${m.cls}">
+          <div class="level-top">
+            <div class="level-icon">${m.icon}</div>
+            <span class="diff-badge ${m.badgeCls}">${cleared ? "✅ 已通關・" : ""}${m.badge}</span>
+          </div>
+          <div>
+            <h3 class="level-title">${m.title}</h3>
+            <p class="level-desc">${m.desc}</p>
+          </div>
+          <div class="level-tags">
+            ${m.tags.map(t => `<span class="chip">${t}</span>`).join("")}
+          </div>
+          <div class="level-progress">
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <span>${m.id === "mix" ? (cleared ? "已挑戰" : "待挑戰") : `${done}/${m.total} 掌握`}</span>
+          </div>
+          <button class="btn-primary start-quiz-btn" type="button" data-level="${m.id}">
+            ${cleared ? "🔁 再次挑戰" : "▶️ 開始闖關"}
+          </button>
+        </article>
+      `;
+    }).join("");
+
+    grid.querySelectorAll(".start-quiz-btn").forEach(btn => {
+      btn.addEventListener("click", () => startQuiz(btn.dataset.level));
+    });
+  }
+
+  // ===================== QUIZ ENGINE =====================
+  function startQuiz(mode, customList = null) {
+    let qs;
+    let label = "";
+    if (customList) {
+      qs = shuffle(customList);
+      label = "📕 錯題特訓";
+    } else if (mode === "mix") {
+      qs = shuffle(QUESTIONS).slice(0, 12);
+      label = "🔥 綜合快問快答";
+    } else if (mode === "2") {
+      const pool = QUESTIONS.filter(q => q.level === 2);
+      const unmastered = shuffle(pool.filter(q => !state.answeredMap[q.id]?.correct));
+      const mastered = shuffle(pool.filter(q => state.answeredMap[q.id]?.correct));
+      qs = [...unmastered, ...mastered].slice(0, 8);
+      label = "🩺 值班審方實戰（每班 8 題）";
+    } else {
+      qs = shuffle(QUESTIONS.filter(q => String(q.level) === mode));
+      label = LEVEL_META.find(m => m.id === mode)?.title || `Lv.${mode}`;
+    }
+    session = {
+      mode,
+      label,
+      questions: qs,
+      index: 0,
+      correct: 0,
+      earnedXp: 0,
+      answered: false,
+      optionOrder: [],
+      lifelines: mode === "2" ? 2 : 0,
+      eliminatedOrig: null
+    };
+    document.getElementById("hub-home").style.display = "none";
+    document.getElementById("quiz-area").style.display = "block";
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const shell = document.getElementById("quiz-shell");
+    if (!session || session.index >= session.questions.length) {
+      renderSummary();
+      return;
+    }
+    const q = session.questions[session.index];
+    const total = session.questions.length;
+    const pct = Math.round(((session.index) / total) * 100);
+    // Shuffle option display order once per question
+    session.optionOrder = shuffle(q.options.map((text, origIdx) => ({ text, origIdx })));
+    session.answered = false;
+    session.eliminatedOrig = null;
+
+    const letters = ["A", "B", "C", "D"];
+    const diffCls = q.level === 1 ? "diff-1" : q.level === 2 ? "diff-2" : "diff-3";
+    const isShift = session.mode === "2";
+    const sceneText = isShift ? (DUTY_SCENES[q.id] || "🩺 值班審方情境題") : "";
+    const shiftBannerHtml = isShift ? `
+      <div class="shift-banner">
+        <span>${escapeHtml(sceneText)}</span>
+        <button class="shift-lifeline-btn" type="button" id="btn-lifeline" ${session.lifelines <= 0 ? "disabled" : ""}>
+          💡 呼叫學姊刪 1 錯項（剩 ${session.lifelines} 次）
+        </button>
+      </div>
+    ` : "";
+
+    shell.innerHTML = `
+      <div class="quiz-topbar">
+        <button class="btn-secondary" type="button" id="quiz-exit" style="padding:7px 12px; min-height:36px; font-size:13px;">← 返回大廳</button>
+        <div style="font-size:13px; font-weight:800; color:var(--ink-soft);">第 ${session.index + 1} / ${total} 題</div>
+      </div>
+      <div class="bar-track" style="margin-bottom:14px; height:9px;">
+        <div class="bar-fill" style="width:${pct}%; background:${isShift ? "linear-gradient(90deg,#F59E0B,#D97706)" : "linear-gradient(90deg,#14B8A6,#0F766E)"};"></div>
+      </div>
+      ${shiftBannerHtml}
+      <div class="quiz-meta">
+        <span class="diff-badge ${diffCls}">Lv.${q.level}</span>
+        <span class="chip">${escapeHtml(q.chapter)}・${escapeHtml(q.section)}</span>
+        <span class="chip">${escapeHtml(session.label)}</span>
+      </div>
+      <h2 class="quiz-question">${escapeHtml(q.prompt)}</h2>
+      <div class="options-list" id="options-list">
+        ${session.optionOrder.map((opt, idx) => `
+          <button class="opt-btn" type="button" data-orig="${opt.origIdx}">
+            <span class="opt-letter">${letters[idx]}</span>
+            <span>${escapeHtml(opt.text)}</span>
+          </button>
+        `).join("")}
+      </div>
+      <div id="quiz-feedback"></div>
+      <div class="quiz-footer" id="quiz-footer"></div>
+    `;
+
+    document.getElementById("quiz-exit").addEventListener("click", () => {
+      document.getElementById("hub-home").style.display = "block";
+      document.getElementById("quiz-area").style.display = "none";
+      renderLevels();
+    });
+
+    shell.querySelectorAll(".opt-btn").forEach(btn => {
+      btn.addEventListener("click", () => handleAnswer(q, Number(btn.dataset.orig), btn));
+    });
+
+    const lifelineBtn = document.getElementById("btn-lifeline");
+    if (lifelineBtn) {
+      lifelineBtn.addEventListener("click", () => {
+        if (session.answered || session.lifelines <= 0 || session.eliminatedOrig !== null) return;
+        const wrongBtns = Array.from(shell.querySelectorAll(".opt-btn")).filter(b => Number(b.dataset.orig) !== q.answer && !b.disabled);
+        if (!wrongBtns.length) return;
+        const victim = wrongBtns[Math.floor(Math.random() * wrongBtns.length)];
+        victim.disabled = true;
+        victim.classList.add("eliminated");
+        session.eliminatedOrig = Number(victim.dataset.orig);
+        session.lifelines--;
+        lifelineBtn.disabled = true;
+        lifelineBtn.textContent = `💡 已幫你刪掉 1 個錯項（剩 ${session.lifelines} 次）`;
+        playTone("stamp");
+      });
+    }
+  }
+
+  function handleAnswer(q, chosenOrigIdx, clickedBtn) {
+    if (session.answered) return;
+    session.answered = true;
+    const isCorrect = chosenOrigIdx === q.answer;
+    const lb = document.getElementById("btn-lifeline"); if (lb) lb.disabled = true;
+    const btns = document.querySelectorAll("#options-list .opt-btn");
+    btns.forEach(b => {
+      b.disabled = true;
+      if (Number(b.dataset.orig) === q.answer) b.classList.add("correct");
+    });
+    if (!isCorrect) clickedBtn.classList.add("wrong");
+
+    if (isCorrect) {
+      session.correct++;
+      state.totalCorrect++;
+      state.streak++;
+      if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+      const bonus = state.streak >= 3 ? 5 : 0;
+      const gain = (q.level === 3 ? 25 : q.level === 2 ? 20 : 15) + bonus;
+      state.xp += gain;
+      session.earnedXp += gain;
+      state.wrongIds = state.wrongIds.filter(id => id !== q.id);
+      playTone("correct");
+      if (state.streak === 5) launchConfetti();
+    } else {
+      state.streak = 0;
+      if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+      playTone("wrong");
+    }
+
+    state.answeredMap[q.id] = { correct: isCorrect, level: q.level };
+    saveState();
+    updateHud();
+
+    const fb = document.getElementById("quiz-feedback");
+    fb.innerHTML = `
+      <div class="feedback-box ${isCorrect ? "ok" : "bad"}">
+        <div class="feedback-title">
+          ${isCorrect ? `🎉 答對了！太棒了${state.streak >= 3 ? "（連勝 +5 XP 加成！）" : ""}` : "💡 差一點！記住這個健保關鍵點："}
+        </div>
+        <div>${escapeHtml(q.explain)}</div>
+        <a class="source-tag" href="${q.sourceUrl}" target="_blank" rel="noopener noreferrer">📎 ${escapeHtml(q.sourceLabel)} ↗</a>
+      </div>
+    `;
+
+    const isLast = session.index === session.questions.length - 1;
+    document.getElementById("quiz-footer").innerHTML = `
+      <button class="btn-primary" type="button" id="btn-next-q" style="width:auto; padding:11px 24px;">
+        ${isLast ? "🏁 查看結算" : "下一題 →"}
+      </button>
+    `;
+    document.getElementById("btn-next-q").addEventListener("click", () => {
+      session.index++;
+      renderQuestion();
+    });
+  }
+
+  function renderSummary() {
+    const total = session.questions.length;
+    const rate = Math.round((session.correct / total) * 100);
+    if (rate >= 70 && ["1", "2", "3", "mix"].includes(session.mode)) {
+      if (!state.completedLevels.includes(session.mode)) {
+        state.completedLevels.push(session.mode);
+      }
+      saveState();
+      launchConfetti();
+      playTone("clear");
+    } else if (rate === 100) {
+      launchConfetti();
+      playTone("clear");
+    }
+    updateHud();
+
+    const shell = document.getElementById("quiz-shell");
+    const trophy = rate >= 90 ? "🏆" : rate >= 70 ? "🎊" : "💪";
+    const msg = rate >= 90 ? "超強！你已經是健保法規小神童！" : rate >= 70 ? "恭喜過關！觀念非常紮實！" : "再接再厲！建議去錯題本或圖鑑複習一下～";
+    shell.innerHTML = `
+      <div class="summary-box">
+        <div class="summary-trophy">${trophy}</div>
+        <h2 style="margin:0 0 4px;">${escapeHtml(session.label)} 結算</h2>
+        <div class="summary-score">${rate}%</div>
+        <p style="margin:0; color:var(--ink-soft); font-size:14px;">${msg}</p>
+        <div class="summary-grid">
+          <div class="summary-tile"><strong>${session.correct}/${total}</strong><span>答對題數</span></div>
+          <div class="summary-tile"><strong>+${session.earnedXp}</strong><span>獲得 XP</span></div>
+          <div class="summary-tile"><strong>${state.bestStreak}</strong><span>最高連勝</span></div>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn-secondary" type="button" id="sum-home">← 返回闖關大廳</button>
+          <button class="btn-primary" type="button" id="sum-retry" style="width:auto; padding:12px 22px;">${session.mode === "2" ? "🔁 再值一班（優先抽未掌握）" : "🔁 再挑戰一次"}</button>
+        </div>
+      </div>
+    `;
+    document.getElementById("sum-home").addEventListener("click", () => switchTab("hub"));
+    document.getElementById("sum-retry").addEventListener("click", () => {
+      if (session.mode === "wrong") {
+        const list = QUESTIONS.filter(q => state.wrongIds.includes(q.id));
+        if (list.length) startQuiz("wrong", list);
+        else switchTab("hub");
+      } else {
+        startQuiz(session.mode);
+      }
+    });
+  }
+
+  // ===================== FLASHCARDS =====================
+  function renderChapterChips() {
+    const chapters = ["全部", "通則", "第1節", "第2節", "第4節", "第5節", "第6節", "第7節", "第10節"];
+    const wrap = document.getElementById("card-chapter-filters");
+    wrap.innerHTML = chapters.map(ch => `
+      <button class="filter-chip ${cardFilter.chapter === ch ? "active" : ""}" type="button" data-card-ch="${ch}">${ch}</button>
+    `).join("");
+    wrap.querySelectorAll("[data-card-ch]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        cardFilter.chapter = btn.dataset.cardCh;
+        renderChapterChips();
+        renderFlashcards();
+      });
+    });
+  }
+
+  function renderFlashcards() {
+    const kw = cardFilter.search.trim().toLowerCase();
+    const list = FLASHCARDS.filter(c => {
+      if (cardFilter.diff !== "all" && String(c.level) !== cardFilter.diff) return false;
+      if (cardFilter.chapter !== "全部" && c.chapter !== cardFilter.chapter) return false;
+      if (kw && !(`${c.title} ${c.mnemonic} ${c.detail} ${c.chapter}`.toLowerCase().includes(kw))) return false;
+      return true;
+    });
+
+    const grid = document.getElementById("card-grid");
+    if (!list.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:32px; color:var(--ink-muted);">找不到符合條件的圖鑑卡片，試著清除搜尋或切換篩選條件吧！</div>`;
+      return;
+    }
+    grid.innerHTML = list.map(c => {
+      const done = state.masteredCards.includes(c.id);
+      const diffCls = c.level === 1 ? "diff-1" : c.level === 2 ? "diff-2" : "diff-3";
+      return `
+        <div class="flip-card" data-cid="${c.id}" role="button" tabindex="0" aria-label="${escapeHtml(c.title)} 翻面">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <span class="diff-badge ${diffCls}">Lv.${c.level}</span>
+                  <span class="chip">${done ? "✅ 已熟記" : escapeHtml(c.chapter)}</span>
+                </div>
+                <div class="flip-title">${escapeHtml(c.title)}</div>
+              </div>
+              <div class="flip-mnemonic">${escapeHtml(c.mnemonic)}</div>
+              <div class="flip-footer" style="color:var(--ink-muted);">
+                <span>點擊翻面看詳細規定</span>
+                <span>↻</span>
+              </div>
+            </div>
+            <div class="flip-face flip-back">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:12px; font-weight:800; opacity:0.9;">${escapeHtml(c.chapter)}・詳細規定</span>
+                <span style="font-size:12px; opacity:0.8;">點擊翻回</span>
+              </div>
+              <div class="flip-back-text">${escapeHtml(c.detail)}</div>
+              <div class="flip-footer">
+                <a href="${c.sourceUrl}" target="_blank" rel="noopener noreferrer" style="color:#E9D5FF; font-weight:700;" onclick="event.stopPropagation()">官方條文 ↗</a>
+                <button class="master-btn ${done ? "done" : ""}" type="button" data-master="${c.id}">
+                  ${done ? "✓ 已熟記" : "標記熟記"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    grid.querySelectorAll(".flip-card").forEach(card => {
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("[data-master]")) return;
+        card.classList.toggle("flipped");
+      });
+      card.addEventListener("keydown", (e) => {
+        if (e.target === card && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          card.classList.toggle("flipped");
+        }
+      });
+    });
+
+    grid.querySelectorAll("[data-master]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.master;
+        if (state.masteredCards.includes(id)) {
+          state.masteredCards = state.masteredCards.filter(x => x !== id);
+        } else {
+          state.masteredCards.push(id);
+          state.xp += 10;
+          playTone("correct");
+        }
+        saveState();
+        updateHud();
+        btn.classList.toggle("done");
+        btn.textContent = state.masteredCards.includes(id) ? "✓ 已熟記" : "標記熟記";
+        const frontChip = btn.closest(".flip-card").querySelector(".flip-front .chip");
+        const item = FLASHCARDS.find(x => x.id === id);
+        if (frontChip && item) frontChip.textContent = state.masteredCards.includes(id) ? "✅ 已熟記" : item.chapter;
+      });
+    });
+  }
+
+  // ===================== PRESCRIPTION SIMULATOR =====================
+  function renderSim() {
+    const wrap = document.getElementById("sim-container");
+    const idx = Math.min(state.simIndex, SIM_CASES.length - 1);
+    const c = SIM_CASES[idx];
+    const alreadyDone = Object.keys(state.simResults).length;
+
+    wrap.innerHTML = `
+      <div class="rx-card" id="rx-card">
+        <div class="rx-stamp" id="rx-stamp"></div>
+        <div class="rx-header">
+          <div class="rx-title">📄 模擬處方簽 #${idx + 1} / ${SIM_CASES.length}</div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="chip">${escapeHtml(c.chapter)}</span>
+            <span class="chip" style="background:var(--primary-soft); color:var(--primary);">已答對 ${simCorrectCount()}/${SIM_CASES.length}</span>
+          </div>
+        </div>
+        <div class="rx-grid">
+          <div class="rx-field"><small>病人與科別</small><div>${escapeHtml(c.patient)}</div></div>
+          <div class="rx-field"><small>臨床診斷 / 病況</small><div>${escapeHtml(c.dx)}</div></div>
+        </div>
+        <div class="rx-order">
+          <div style="font-size:11.5px; color:var(--primary); margin-bottom:4px;">Rx 處方內容（教學模擬情境）</div>
+          ${escapeHtml(c.order)}
+        </div>
+        <div class="rx-actions">
+          <button class="stamp-btn stamp-pass" type="button" id="sim-pass">✅ 符合題示條件</button>
+          <button class="stamp-btn stamp-reject" type="button" id="sim-reject">❌ 需釐清</button>
+        </div>
+        <div id="sim-feedback"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; gap:10px; flex-wrap:wrap;">
+          <button class="btn-secondary" type="button" id="sim-prev" ${idx === 0 ? "disabled" : ""} style="padding:8px 14px; min-height:40px;">← 上一張</button>
+          <span style="font-size:12px; color:var(--ink-muted);">已完成審核 ${alreadyDone}/${SIM_CASES.length} 張</span>
+          <button class="btn-primary" type="button" id="sim-next" style="width:auto; padding:9px 18px; min-height:40px;">
+            ${idx === SIM_CASES.length - 1 ? "回到第 1 張 ↺" : "下一張 →"}
+          </button>
+        </div>
+      </div>
+    `;
+
+    const judge = (choice) => {
+      playTone("stamp");
+      const stamp = document.getElementById("rx-stamp");
+      stamp.textContent = choice === "pass" ? "題示符合" : "需釐清";
+      stamp.className = `rx-stamp show ${choice}`;
+      document.getElementById("sim-pass").disabled = true;
+      document.getElementById("sim-reject").disabled = true;
+
+      const isRight = choice === c.verdict;
+      if (isRight && !state.simResults[c.id]) {
+        state.xp += 20;
+        playTone("correct");
+      } else if (!isRight) {
+        playTone("wrong");
+      }
+      state.simResults[c.id] = isRight;
+      saveState();
+      updateHud();
+
+      document.getElementById("sim-feedback").innerHTML = `
+        <div class="feedback-box ${isRight ? "ok" : "bad"}">
+          <div class="feedback-title">
+            ${isRight ? "🎯 審查判斷正確！（+20 XP 若為首度答對）" : `😅 這題正解應該是「${c.verdict === "pass" ? "符合題示條件" : "需釐清"}」`}
+          </div>
+          <div>${escapeHtml(c.explain)}</div>
+          <a class="source-tag" href="${c.sourceUrl}" target="_blank" rel="noopener noreferrer">📎 查看健保署對應條文 ↗</a>
+        </div>
+      `;
+    };
+
+    document.getElementById("sim-pass").addEventListener("click", () => judge("pass"));
+    document.getElementById("sim-reject").addEventListener("click", () => judge("reject"));
+    document.getElementById("sim-prev").addEventListener("click", () => {
+      state.simIndex = Math.max(0, idx - 1);
+      saveState();
+      renderSim();
+    });
+    document.getElementById("sim-next").addEventListener("click", () => {
+      state.simIndex = idx === SIM_CASES.length - 1 ? 0 : idx + 1;
+      saveState();
+      renderSim();
+    });
+  }
+
+  // ===================== STATS & BADGES =====================
+  function renderStats() {
+    const accWrap = document.getElementById("accuracy-bars");
+    const levels = [
+      { lv: 1, name: "Lv.1 實習生新手村", color: "#10B981" },
+      { lv: 2, name: "Lv.2 值班審方實戰", color: "#F59E0B" },
+      { lv: 3, name: "Lv.3 健保審查大師", color: "#6366F1" }
+    ];
+    accWrap.innerHTML = levels.map(l => {
+      const qs = QUESTIONS.filter(q => q.level === l.lv);
+      const answered = qs.filter(q => state.answeredMap[q.id] !== undefined);
+      const correct = qs.filter(q => state.answeredMap[q.id]?.correct);
+      const pct = answered.length ? Math.round((correct.length / qs.length) * 100) : 0;
+      return `
+        <div class="acc-row">
+          <div class="acc-head">
+            <span>${l.name}</span>
+            <span>${correct.length}/${qs.length} 掌握（${pct}%）</span>
+          </div>
+          <div class="bar-track" style="height:10px;">
+            <div class="bar-fill" style="width:${pct}%; background:${l.color};"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    const badgeWrap = document.getElementById("badge-grid");
+    const helperState = { ...state, simCorrectCount: simCorrectCount() };
+    badgeWrap.innerHTML = BADGES.map(b => {
+      const unlocked = b.check(helperState);
+      return `
+        <div class="badge-item ${unlocked ? "unlocked" : ""}">
+          <span class="b-emoji">${b.emoji}</span>
+          <strong>${b.title}</strong>
+          <small>${b.desc}</small>
+        </div>
+      `;
+    }).join("");
+
+    const wrongQs = QUESTIONS.filter(q => state.wrongIds.includes(q.id));
+    document.getElementById("wrong-count").textContent = wrongQs.length;
+    document.getElementById("btn-retry-wrong").disabled = wrongQs.length === 0;
+    const wl = document.getElementById("wrong-list");
+    if (!wrongQs.length) {
+      wl.innerHTML = `<div style="text-align:center; padding:20px; color:var(--ink-muted); font-size:14px;">🎉 目前沒有待複習的錯題！繼續挑戰新關卡吧。</div>`;
+    } else {
+      wl.innerHTML = wrongQs.map(q => `
+        <div class="wrong-item">
+          <strong>[Lv.${q.level}・${escapeHtml(q.section)}] ${escapeHtml(q.prompt)}</strong>
+          <p><strong>正解：</strong>${escapeHtml(q.options[q.answer])}</p>
+          <p style="margin-top:4px;">${escapeHtml(q.explain)}</p>
+        </div>
+      `).join("");
+    }
+  }
+
+  // ===================== INIT & EVENTS =====================
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+  document.getElementById("brand-home").addEventListener("click", () => switchTab("hub"));
+  document.getElementById("btn-quick-start").addEventListener("click", () => startQuiz("1"));
+
+  document.getElementById("sound-toggle").addEventListener("click", () => {
+    state.soundEnabled = !state.soundEnabled;
+    saveState();
+    updateHud();
+  });
+
+  document.getElementById("card-search").addEventListener("input", (e) => {
+    cardFilter.search = e.target.value;
+    renderFlashcards();
+  });
+
+  document.querySelectorAll("[data-card-diff]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-card-diff]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      cardFilter.diff = btn.dataset.cardDiff;
+      renderFlashcards();
+    });
+  });
+
+  document.getElementById("btn-retry-wrong").addEventListener("click", () => {
+    const list = QUESTIONS.filter(q => state.wrongIds.includes(q.id));
+    if (!list.length) return;
+    switchTab("hub");
+    startQuiz("wrong", list);
+  });
+
+  // Reset modal
+  const resetModal = document.getElementById("reset-modal");
+  document.getElementById("btn-open-reset").addEventListener("click", () => resetModal.classList.add("open"));
+  document.getElementById("btn-cancel-reset").addEventListener("click", () => resetModal.classList.remove("open"));
+  resetModal.addEventListener("click", (e) => {
+    if (e.target === resetModal) resetModal.classList.remove("open");
+  });
+  document.getElementById("btn-confirm-reset").addEventListener("click", () => {
+    state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    saveState();
+    resetModal.classList.remove("open");
+    updateHud();
+    renderStats();
+    renderLevels();
+  });
+
+  // Boot
+  renderChapterChips();
+  renderLevels();
+  updateHud();
+})();
+</script>
+</body>
+</html>
