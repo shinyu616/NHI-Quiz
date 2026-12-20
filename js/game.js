@@ -487,7 +487,16 @@ async function loadManagedQuestions(mode, chapter, group, topic){
       validate = q => q && ['id','name','dose','indication','image'].every(k => validText(q[k]));
     }
     if(!Array.isArray(questions) || !questions.every(validate)) throw new Error('Invalid bank');
-    return questions;
+    // The live Google Sheets bank remains authoritative. Only attach audited
+    // source metadata when the full question, options, answer and explanation match.
+    return mode === 'quiz' ? questions.map(q => {
+      const source = QUESTION_BANK[topic]?.questions.find(a =>
+        a.q.trim() === q.q.trim() && a.answer === q.answer &&
+        a.options.every((o,i) => o.trim() === q.options[i].trim()) &&
+        a.explanation.trim() === q.explanation.trim()
+      )?.source;
+      return {...q, source};
+    }) : questions;
   } finally { clearTimeout(timer); }
 }
 
@@ -812,6 +821,20 @@ function renderQuestion(){
   });
 }
 
+function appendAuditSource(container, source){
+  const row=document.createElement('div');
+  row.className='nhi-audit-source';
+  const label=document.createElement('span');
+  const approved=source && source.section && typeof source.url==='string' && source.url.startsWith('https://www.nhi.gov.tw/');
+  label.textContent=approved
+    ? `官方依據：${source.section}｜版本 ${source.version}｜查核 ${source.checked}`
+    : '此題尚無相符的版本查核紀錄，請參閱健保署最新規定。';
+  const link=document.createElement('a');
+  link.href=approved ? source.url : 'https://www.nhi.gov.tw/ch/np-2505-1.html';
+  link.target='_blank'; link.rel='noopener noreferrer';
+  link.textContent=approved ? '查閱健保署原文 ↗' : '查閱健保署最新規定 ↗';
+  row.append(label,link); container.appendChild(row);
+}
 function choose(choice){
   if(state.locked) return;
   state.locked = true;
@@ -819,7 +842,7 @@ function choose(choice){
   const item = bank[state.index];
   const correct = choice === item.answer;
   if(correct) state.score++;
-  state.answers.push({ question:item.q, choice, correctIndex:item.answer, correct, options:item.options, explanation:item.explanation });
+  state.answers.push({ question:item.q, choice, correctIndex:item.answer, correct, options:item.options, explanation:item.explanation, source:item.source });
   [...$('options').children].forEach((btn, idx) => {
     btn.disabled = true;
     if(idx === item.answer) btn.classList.add('correct');
@@ -828,6 +851,7 @@ function choose(choice){
   const feedback = $('feedback');
   feedback.className = `feedback ${correct ? 'good' : 'bad'}`;
   feedback.textContent = `${correct ? '答對了！' : '這題答錯了。'} ${item.explanation}`;
+  appendAuditSource(feedback,item.source);
   $('next-btn').textContent = state.index === bank.length - 1 ? '查看成績' : '下一題';
   $('next-btn').classList.remove('hidden');
   updateActivity('quiz', state.answers, state.questions.length);
@@ -856,6 +880,7 @@ function renderResult(){
       <div class="${a.correct ? 'right' : 'wrong-text'}">你的答案：${escapeHtml(userAns)} ${a.correct ? '✓' : '✗'}</div>
       ${a.correct ? '' : `<div class="right">正確答案：${escapeHtml(correctAns)}</div>`}
       <div class="muted">解析：${escapeHtml(a.explanation)}</div>`;
+    appendAuditSource(div,a.source);
     list.appendChild(div);
   });
   show('result'); celebrate();
