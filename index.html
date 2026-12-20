@@ -19,8 +19,14 @@
   .game-hub .drug-hub-tile.quest-tile{grid-column:1/-1;text-decoration:none;text-align:left;background:linear-gradient(130deg,#f1eaff,#edecff);border-color:#d1c2ff}
 @media(max-width:600px){.game-hub .drug-hub-tile.quest-tile{min-height:108px}}
 </style>
-<link rel="stylesheet" href="css/fun.css?v=20261220-fun" /></head>
+<link rel="stylesheet" href="css/fun.css?v=20261220-fun" /><style>
+.nhi-audit-banner{max-width:900px;margin:12px auto 0;padding:12px 16px;background:#fff6de;border:1px solid #edce91;border-radius:12px;color:#714c08;font-size:14px;line-height:1.6}
+.nhi-audit-source{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid currentColor;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.nhi-audit-source a{display:inline-flex;align-self:flex-start;align-items:center;min-height:40px;padding:6px 12px;border-radius:9px;background:#fff;color:#145f9b;border:1px solid #aacce2;font-weight:700;text-decoration:none}
+.nhi-audit-source a:focus-visible{outline:3px solid #178cc4;outline-offset:3px}
+</style></head>
 <body>
+<div class="nhi-audit-banner" role="status"><strong>健保給付題庫查核測試版</strong>｜官方版本 115.11.23・查核 115.12.20。健保題庫固定為本次查核版本；成績不會回傳正式平台。</div>
   <header class="site-head"><div class="header-inner"><span class="logo-mark">✚</span><strong>藥學互動學習平台</strong><span class="preview-tag">趣味闖關</span></div></header><main class="app-shell">
     <section id="start-screen" class="card">
       <div class="hero"><div class="hero-copy"><p class="hero-kicker">PHARMACY QUEST</p><h1>藥學冒險，<br>今天開始！</h1><p>翻卡、配對、闖關，一起累積藥學實力。</p></div><div class="hero-art" aria-hidden="true"><div class="orbit"></div><div class="card-art"><span>?</span></div><div class="card-art two"><span>✚</span></div><span class="sparkle a">✦</span><span class="sparkle b">★</span><span class="sparkle c">✧</span></div></div>
@@ -171,9 +177,9 @@
 
 <div id="confetti" aria-hidden="true"></div></main>
 
-  <script src="js/questions.js?v=20261019-skin-eye-bilateral"></script>
-  <script src="js/game.js?v=20261220-fun"></script>
-  <script src="js/fun.js?v=20261220-fun"></script>
+  <script src="js/questions.js?v=20261220-audit-preview"></script>
+  <script src="js/game.js?v=20261220-audit-preview"></script>
+  <script src="js/fun.js?v=20261220-audit-preview"></script>
   <script>
     (function(){
       const mode = document.getElementById('learning-mode');
