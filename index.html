@@ -16,21 +16,21 @@
     #start-btn{margin-top:72px}
     .self-study-tile{min-height:auto;border-left:4px solid #087c83}
     @media(max-width:480px){.drug-hub-grid{grid-template-columns:1fr}.drug-hub-section{padding:14px}.drug-hub-tile{min-height:auto}}
-  .game-hub .drug-hub-tile.quest-tile{grid-column:1/-1;text-decoration:none;text-align:left;background:linear-gradient(130deg,#f1eaff,#edecff);border-color:#d1c2ff}
+  .game-hub .drug-hub-tile.quest-tile{text-decoration:none;text-align:left;background:linear-gradient(130deg,#f1eaff,#edecff);border-color:#d1c2ff}
 @media(max-width:600px){.game-hub .drug-hub-tile.quest-tile{min-height:108px}}
 </style>
 <link rel="stylesheet" href="css/fun.css?v=20261220-fun" /><style>
 .nhi-audit-source{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid currentColor;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 .nhi-audit-source a{display:inline-flex;align-self:flex-start;align-items:center;min-height:40px;padding:6px 12px;border-radius:9px;background:#fff;color:#145f9b;border:1px solid #aacce2;font-weight:700;text-decoration:none}
 .nhi-audit-source a:focus-visible{outline:3px solid #178cc4;outline-offset:3px}
-</style></head>
+</style><style>.game-hub .drug-hub-tile.challenge-tile{background:linear-gradient(130deg,#e4faf2,#effcf9);border-color:#a6e0ce}.game-hub .drug-hub-tile{min-height:146px;gap:7px}.game-hub .drug-hub-tile small{margin-top:auto}</style></head>
 <body>
   <header class="site-head"><div class="header-inner"><span class="logo-mark">✚</span><strong>藥學互動學習平台</strong><span class="preview-tag">趣味闖關</span></div></header><main class="app-shell">
     <section id="start-screen" class="card">
       <div class="hero"><div class="hero-copy"><p class="hero-kicker">PHARMACY QUEST</p><h1>藥學冒險，<br>今天開始！</h1><p>翻卡、配對、闖關，一起累積藥學實力。</p></div><div class="hero-art" aria-hidden="true"><div class="orbit"></div><div class="card-art"><span>?</span></div><div class="card-art two"><span>✚</span></div><span class="sparkle a">✦</span><span class="sparkle b">★</span><span class="sparkle c">✧</span></div></div>
       <div class="home-main"><div class="stats"><div><span class="stat-emoji" aria-hidden="true">🏁</span><span class="stat-label">完成測驗</span><strong id="stats-attempts">0</strong></div><div><span class="stat-emoji" aria-hidden="true">⚡</span><span class="stat-label">學習積分</span><strong id="stats-xp">0 <small>XP</small></strong></div><div><span class="stat-emoji" aria-hidden="true">🏆</span><span class="stat-label">最高測驗分數</span><strong id="stats-best">—</strong></div></div>
       <div class="dashboard-actions"><button type="button" id="history-open" class="secondary">本機學習紀錄</button></div>
-      <section class="drug-hub-section game-hub"><h2>🎮 趣味練習</h2><p class="drug-hub-hint">不用登入，先玩一局！趣味練習不計入正式成績。</p><div class="drug-hub-grid"><button type="button" class="drug-hub-tile" data-game="flash"><span class="tile-icon">▣</span><strong>藥品翻翻卡</strong><span>看照片，翻面查看藥名及規格。</span></button><button type="button" class="drug-hub-tile" data-game="pair"><span class="tile-icon">✦</span><strong>藥品配對挑戰</strong><span>將藥品圖片與正確名稱配對。</span></button><a href="nhi-quest.html" class="drug-hub-tile quest-tile"><span class="tile-icon" aria-hidden="true">🎯</span><strong>健保給付闖關實驗室</strong><span>分級闖關、條文速記與模擬審方，不列入正式成績。</span></a></div></section><h2 class="section-title"><span class="heading-icon" aria-hidden="true">🎯</span>開始測驗任務</h2>
+      <section class="drug-hub-section game-hub"><h2>🎮 趣味練習</h2><p class="drug-hub-hint">免登入・自由練習・不計正式成績</p><div class="drug-hub-grid"><a href="drug-challenge.html" class="drug-hub-tile challenge-tile"><span class="tile-icon" aria-hidden="true">💊</span><strong>藥品辨識大挑戰</strong><span>外觀、劑型、劑量、併存廠牌、實拍翻卡與配對挑戰</span><small>進入藥品挑戰 →</small></a><a href="nhi-quest.html" class="drug-hub-tile quest-tile"><span class="tile-icon" aria-hidden="true">🎯</span><strong>健保給付闖關實驗室</strong><span>分級闖關、條文速記與模擬審方</span><small>進入健保闖關 →</small></a></div></section><h2 class="section-title"><span class="heading-icon" aria-hidden="true">🎯</span>開始測驗任務</h2>
       <div class="notice">
         ℹ️ 趣味練習免登入，不計正式成績；正式測驗依原流程記錄成績。<br>本平台內容僅供學習參考；健保給付規定與藥品資訊，請以最新官方公告及院內規範為準。
       </div>
@@ -58,14 +58,7 @@
 
       <label id="mission-label">選擇學習模式</label><div class="mode-picker" role="group" aria-labelledby="mission-label"><button type="button" class="mode-btn" data-mode="drug-learning" aria-pressed="false"><span class="mode-symbol" aria-hidden="true">🔎</span><span>認識藥品</span></button><button type="button" class="mode-btn" data-mode="quiz" aria-pressed="false"><span class="mode-symbol" aria-hidden="true">📚</span><span>健保給付規定</span></button></div>
       <div id="drug-learning-hub" class="hidden">
-        <section class="drug-hub-section" aria-labelledby="self-study-title">
-          <h2 id="self-study-title">📖 自主學習</h2>
-          <a href="photo-learning.html" class="drug-hub-tile self-study-tile">
-            <strong>藥品外觀自主學習</strong>
-            <span>辨識挑戰、60 秒限時挑戰、記憶閃卡、外觀圖鑑及錯題複習</span>
-            <small>進入自主學習</small>
-          </a>
-        </section>
+        
 
         
         <section class="drug-hub-section" aria-labelledby="mock-title">
@@ -216,4 +209,5 @@
 (function(){const select=document.getElementById('learning-mode'),buttons=[...document.querySelectorAll('.mode-btn')];function sync(){buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===select.value)));}buttons.forEach(b=>b.addEventListener('click',()=>{select.value=b.dataset.mode;select.dispatchEvent(new Event('change',{bubbles:true}));sync();}));select.addEventListener('change',sync);window.addEventListener('pageshow',sync);sync();})();
 </script></body>
 </html>
+
 
