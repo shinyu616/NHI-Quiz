@@ -1459,6 +1459,17 @@ function getAppearancePool(scope) {
   return DB.drugs;
 }
 
+// Normalize punctuation and common tablet wording before comparing descriptions.
+function appearanceKey(value) {
+  return String(value || '').normalize('NFKC').toLowerCase()
+    .replace(/錠劑/g, '錠').replace(/[\s\p{P}\p{S}]/gu, '');
+}
+function appearanceOverlaps(a, b) {
+  const x = appearanceKey(a.desc || a.cat), y = appearanceKey(b.desc || b.cat);
+  if (!x || !y || x === y) return true;
+  // A generic description can also fit a more detailed description.
+  return x.startsWith(y) || y.startsWith(x);
+}
 function makeAppearanceQuestion(drug, pool, style) {
   const actualStyle = style === 'mix' ? (Math.random() < 0.5 ? 'descToName' : 'nameToDesc') : style;
   // Prefer distractors with same外觀分類, then same color+shape, then same color
@@ -1468,17 +1479,22 @@ function makeAppearanceQuestion(drug, pool, style) {
   const fallback = pool.filter(d => d.code !== drug.code);
 
   const chosen = [];
-  const usedDesc = new Set([drug.desc]);
+  const usedDesc = new Set([appearanceKey(drug.desc || drug.cat)]);
+  const usedNames = new Set([appearanceKey(drug.en || drug.zh || drug.code)]);
   const usedCode = new Set([drug.code]);
 
   function addFrom(list) {
     for (const item of shuffle(list)) {
       if (chosen.length >= 3) break;
       if (usedCode.has(item.code)) continue;
-      if (actualStyle === 'nameToDesc' && usedDesc.has(item.desc)) continue;
+      const key = appearanceKey(item.desc || item.cat);
+      const nameKey = appearanceKey(item.en || item.zh || item.code);
+      if (usedDesc.has(key) || appearanceOverlaps(drug, item)) continue;
+      if (actualStyle === 'descToName' && usedNames.has(nameKey)) continue;
       chosen.push(item);
       usedCode.add(item.code);
-      usedDesc.add(item.desc);
+      usedDesc.add(key);
+      usedNames.add(nameKey);
     }
   }
   addFrom(sameCat);
@@ -1543,7 +1559,11 @@ function buildQuestions(mode, params = {}) {
     return shuffle(bucket).slice(0, target);
   }
   if (mode === 'wrong') {
-    return shuffle(params.items || profile.wrongBank).slice(0, limit);
+    return shuffle(params.items || profile.wrongBank).slice(0, limit).map(q => {
+      if (q.kind !== 'single') return q;
+      const current = DB.drugs.find(d => d.code === q.drug?.code);
+      return current ? makeAppearanceQuestion(current, DB.drugs, q.style) : null;
+    }).filter(Boolean);
   }
   return [];
 }
