@@ -278,9 +278,9 @@ const RARE_BULK_DATA = [
   },
   {
     "id": "rare-vancomycin",
-    "name": "Vancomycin",
+    "name": "Vancomycin (oral capsule)",
     "dose": "125 mg",
-    "indication": "葡萄球菌感染所致之心內膜炎、骨髓炎、肺炎、敗血病軟組織感染、腸炎、梭狀桿菌感染所致之假膜性結腸炎。",
+    "indication": "葡萄球菌腸炎、Clostridioides difficile 感染所致之假膜性結腸炎。",
     "image": "assets/drugs/rare-bulk/vancomycin.jpg"
   }
 ];
@@ -462,6 +462,34 @@ const QUESTION_BANK_ENDPOINT = 'https://script.google.com/macros/s/AKfycbydFb54e
 const validText = x => typeof x === 'string' && !!x.trim();
 const validOptions = x => Array.isArray(x) && x.length === 4 && x.every(validText);
 const validIndex = x => Number.isInteger(x) && x >= 0 && x < 4;
+// Apply only to the unchanged audited Ozempic row, from midnight Taiwan time.
+// The source Sheet remains authoritative for subsequent manual revisions.
+const OZEMPIC_2027 = {
+  "q": "Semaglutide（Ozempic）用於第二型糖尿病時，依給付規定，患者在接受最大耐受劑量 metformin 及/或 sulfonylurea，並合併其他指定藥物持續6個月後，HbA1c 仍須高於多少？",
+  "options": [
+    "7.0%",
+    "7.5%",
+    "8.0%",
+    "8.5%"
+  ],
+  "answer": 2,
+  "explanation": "依116年1月1日生效的第5.1.3.2節，Ozempic 用於符合前述用藥條件持續6個月後 HbA1c 仍高於8.0%的第二型糖尿病患者；同節其他三種 GLP-1 藥品此途徑仍為高於8.5%。另有重大心血管事件的給付途徑。",
+  "source": {
+    "section": "5.1.3.2",
+    "version": "116.01.01（生效）",
+    "url": "https://www.nhi.gov.tw/ch/dl-104401-e6e1d32cc7cd442ea3755563cd16dd2f-1.pdf"
+  }
+};
+function effectiveNhiQuestion(topic, q, now = Date.now()) {
+  const base = QUESTION_BANK.hormonal.questions[1];
+  if (topic === 'hormonal' && now >= Date.parse('2027-01-01T00:00:00+08:00') &&
+      q.q === base.q && q.answer === base.answer &&
+      q.options.every((o,i) => o === base.options[i]) && q.explanation === base.explanation) {
+    return {...q, ...OZEMPIC_2027, options: OZEMPIC_2027.options.slice()};
+  }
+  return q;
+}
+
 async function loadManagedQuestions(mode, chapter, group, topic){
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 20000);
@@ -495,7 +523,7 @@ async function loadManagedQuestions(mode, chapter, group, topic){
         a.options.every((o,i) => o.trim() === q.options[i].trim()) &&
         a.explanation.trim() === q.explanation.trim()
       )?.source;
-      return {...q, source};
+      return effectiveNhiQuestion(topic, {...q, source});
     }) : questions;
   } finally { clearTimeout(timer); }
 }
@@ -571,6 +599,69 @@ function startMatching(mode, cardNumber, role, chapter, group, managedQuestions)
   renderMatchingQuestion();
 }
 
+// The audited indication domains prevent clinically overlapping choices.
+const INDICATION_DOMAINS = {
+  "metformin": "diabetes",
+  "amlodipine": "cv",
+  "pentoxifylline": "cv",
+  "prednisolone": "pain allergy immune respiratory",
+  "famotidine": "gi",
+  "xigduo-xr": "diabetes",
+  "galvus-met": "diabetes",
+  "exforge": "cv",
+  "valsartan": "cv",
+  "furosemide": "cv",
+  "imidapril": "cv",
+  "rosuvastatin": "cv",
+  "clopidogrel": "cv",
+  "metoclopramide": "gi nausea",
+  "common-acetaminophen": "pain fever",
+  "common-dimethicone": "gi",
+  "common-magnesium-oxide": "gi",
+  "common-mefenamic-acid": "pain fever",
+  "common-tranexamic-acid": "pain bleeding",
+  "common-dextromethorphan": "respiratory cough",
+  "common-soma": "pain",
+  "common-benzonatate": "respiratory cough",
+  "common-cefixime": "infection",
+  "common-cephalexin": "infection",
+  "common-amoxycillin": "infection",
+  "common-sennoside": "gi",
+  "similar-biperiden": "neuro",
+  "similar-bumetanide": "cv",
+  "similar-dimenhydrinate": "nausea allergy",
+  "similar-buclizine": "nausea allergy",
+  "similar-digoxin": "cv",
+  "similar-midodrine": "cv",
+  "similar-pyridoxine": "nutrition nausea skin",
+  "similar-stoline": "gi",
+  "similar-sodium-bicarbonate": "gi metabolic",
+  "similar-baclofen": "pain neuro",
+  "similar-levothyroxine": "endocrine",
+  "similar-aluminum-hydroxide": "gi",
+  "rare-acetazolamide": "eye neuro cv",
+  "rare-griseofulvin": "infection skin",
+  "rare-haloperidol": "neuro nausea",
+  "rare-pilocarpine": "eye drymouth",
+  "rare-ergonovine": "obstetric bleeding",
+  "rare-flavoxate": "urinary",
+  "rare-pipoxolan": "urinary pain",
+  "rare-doxycycline": "infection skin",
+  "rare-pyrazinamide": "infection",
+  "rare-pyridoxine": "nutrition nausea skin",
+  "rare-sodium-bicarbonate": "gi metabolic",
+  "rare-vancomycin": "infection gi"
+};
+function indicationDistractors(item, pool) {
+  const domains = new Set((INDICATION_DOMAINS[item.id] || '').split(' ').filter(Boolean));
+  // Unknown newly-added rows remain available; keep the existing exact-text
+  // guard. Review their domains when maintaining the question bank.
+  return pool.filter(other => {
+    const otherDomains = (INDICATION_DOMAINS[other.id] || '').split(' ').filter(Boolean);
+    return !otherDomains.some(domain => domains.has(domain));
+  });
+}
+
 function renderMatchingQuestion(){
   $('match-review').classList.add('hidden'); $('match-download').classList.add('hidden');
   const item = matchState.questions[matchState.index];
@@ -613,7 +704,7 @@ function renderMatchingQuestion(){
   } else {
     const prompt = document.createElement('div');
     prompt.className = 'match-question-label';
-    prompt.textContent = matchState.mode === 'drug-dose' ? '請選擇正確劑量' : '請選擇正確適應症';
+    prompt.textContent = matchState.mode === 'drug-dose' ? '請選擇正確劑量' : '請選擇此品項的正確適應症';
     const drugName = document.createElement('strong');
     drugName.className = 'match-drug-name';
     drugName.textContent = item.name;
@@ -627,7 +718,7 @@ function renderMatchingQuestion(){
   const distractorItems = matchState.mode === 'image-name'
     ? [...shuffle(candidates.filter(other => other.indication === item.indication)),
        ...shuffle(candidates.filter(other => other.indication !== item.indication))]
-    : shuffle(candidates);
+    : shuffle(matchState.mode === 'drug-indication' ? indicationDistractors(item, candidates) : candidates);
   // 適應症選項統一糖尿病名稱，並避免「第二型／第2型」同義選項重複。
   const formatOptionValue = (value) => {
     if(matchState.mode !== 'drug-indication') return value;
