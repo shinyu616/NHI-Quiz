@@ -524,7 +524,15 @@ async function loadManagedQuestions(mode, chapter, group, topic){
         a.explanation.trim() === q.explanation.trim()
       )?.source;
       return effectiveNhiQuestion(topic, {...q, source});
-    }) : questions;
+    }) : questions.map(q => {
+      // Guard the exact previously audited incorrect record even if a client
+      // receives a stale snapshot from the managed question bank.
+      if (q.id === 'rare-vancomycin' && q.dose === '125 mg' &&
+          q.indication === '葡萄球菌感染所致之心內膜炎、骨髓炎、肺炎、敗血病軟組織感染、腸炎、梭狀桿菌感染所致之假膜性結腸炎。') {
+        return {...q, name: 'Vancomycin (oral capsule)', indication: '葡萄球菌腸炎、Clostridioides difficile 感染所致之假膜性結腸炎。'};
+      }
+      return q;
+    });
   } finally { clearTimeout(timer); }
 }
 
